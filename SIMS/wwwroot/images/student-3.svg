@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="BTEC Student Portrait 3">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#fb923c"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="28" fill="url(#bg3)"/>
+  <path d="M55 240 C55 182 85 158 120 158 C155 158 185 182 185 240 Z" fill="#0f766e"/>
+  <path d="M98 162 L120 190 L142 162 Z" fill="#ffffff"/>
+  <path d="M78 112 C78 72 95 54 120 54 C145 54 162 72 162 112 L166 142 C148 152 92 152 74 142 Z" fill="#292524"/>
+  <circle cx="120" cy="108" r="35" fill="#fde6d2"/>
+  <path d="M85 95 C95 72 145 72 155 95 C140 84 100 84 85 95 Z" fill="#292524"/>
+  <!-- Graduation Cap -->
+  <polygon points="120,40 166,56 120,72 74,56" fill="#1e293b"/>
+  <rect x="96" y="62" width="48" height="14" rx="3" fill="#0f172a"/>
+  <line x1="162" y1="58" x2="162" y2="82" stroke="#facc15" stroke-width="3"/>
+  <circle cx="162" cy="84" r="4" fill="#facc15"/>
+  <circle cx="107" cy="109" r="3.8" fill="#1e293b"/>
+  <circle cx="133" cy="109" r="3.8" fill="#1e293b"/>
+  <path d="M108 124 Q120 133 132 124" fill="none" stroke="#c2410c" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,6 @@
+@model SIMS.Models.CourseFee
+@{
+    var course = ViewBag.Course as SIMS.Models.Course;
+    ViewData["Title"] = "Sửa học phí";
+}
+<partial name="CreateFee" model="Model" />

@@ -1,0 +1,177 @@
+@model SIMS.Models.CourseCashFlowViewModel
+@{
+    ViewData["Title"] = $"Dòng tiền – {Model.Course.Code}";
+    var fees = Model.Fees.Where(f => f.IsActive).ToList();
+    var students = Model.Statuses.Select(s => s.Student).DistinctBy(s => s.StudentNumber).ToList();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1 small">
+                <li class="breadcrumb-item"><a asp-action="Overview">Tài chính</a></li>
+                <li class="breadcrumb-item active">@Model.Course.Code</li>
+            </ol>
+        </nav>
+        <h4 class="mb-0 fw-bold"><i class="bi bi-cash-stack me-2 text-primary"></i>@Model.Course.Code – @Model.Course.Name</h4>
+        @if (Model.Teacher != null)
+        {
+            <div class="text-muted small">Giáo viên: <strong>@Model.Teacher.FullName</strong> (@Model.Teacher.TeacherCode) · @Model.Teacher.Department</div>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.Course.Description))
+        {
+            <div class="text-muted small mt-1"><i class="bi bi-info-circle me-1"></i>@Model.Course.Description</div>
+        }
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-action="Fees" asp-route-courseCode="@Model.Course.Code" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-currency-dollar me-1"></i>Quản lý học phí
+        </a>
+        <a asp-action="Overview" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại
+        </a>
+    </div>
+</div>
+
+<!-- Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-3">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <div class="text-muted small">Phải thu</div>
+            <div class="fs-5 fw-bold">@Model.TotalExpected.ToString("N0") ₫</div>
+        </div>
+    </div>
+    <div class="col-sm-3">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <div class="text-muted small">Đã thu</div>
+            <div class="fs-5 fw-bold text-success">@Model.TotalCollected.ToString("N0") ₫</div>
+        </div>
+    </div>
+    <div class="col-sm-3">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <div class="text-muted small">Còn lại</div>
+            <div class="fs-5 fw-bold text-danger">@Model.TotalOutstanding.ToString("N0") ₫</div>
+        </div>
+    </div>
+    <div class="col-sm-3">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <div class="text-muted small">Sinh viên</div>
+            <div class="fs-5 fw-bold">@students.Count</div>
+        </div>
+    </div>
+</div>
+
+@if (!fees.Any())
+{
+    <div class="alert alert-warning d-flex gap-2 align-items-center">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>Chưa có khoản học phí nào. <a asp-action="CreateFee" asp-route-courseCode="@Model.Course.Code">Thêm học phí ngay</a>.</span>
+    </div>
+}
+else
+{
+    <!-- Per-fee table -->
+    @foreach (var fee in fees)
+    {
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <span class="fw-semibold">@fee.Label</span>
+                    <span class="text-muted small ms-2">@fee.Description</span>
+                    <span class="badge bg-light text-dark ms-2 border">Hạn: @fee.DueDate.ToString("dd/MM/yyyy")</span>
+                    <span class="badge bg-primary ms-1">@fee.Amount.ToString("N0") ₫/SV</span>
+                </div>
+                <a asp-action="EditFee" asp-route-id="@fee.Id" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-pencil me-1"></i>Sửa
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Sinh viên</th>
+                            <th>Mã SV</th>
+                            <th class="text-end">Phải nộp</th>
+                            <th class="text-end">Đã nộp</th>
+                            <th class="text-end">Còn lại</th>
+                            <th>Trạng thái</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var student in students)
+                        {
+                            var status = Model.Statuses.FirstOrDefault(s => s.Student.StudentNumber == student.StudentNumber && s.Fee.Id == fee.Id);
+                            var paid = status?.TotalPaid ?? 0;
+                            var remaining = Math.Max(0, fee.Amount - paid);
+                            var fullyPaid = paid >= fee.Amount;
+                            <tr>
+                                <td>@student.FullName</td>
+                                <td><code>@student.StudentNumber</code></td>
+                                <td class="text-end">@fee.Amount.ToString("N0") ₫</td>
+                                <td class="text-end text-success">@paid.ToString("N0") ₫</td>
+                                <td class="text-end @(remaining > 0 ? "text-danger" : "text-success")">@remaining.ToString("N0") ₫</td>
+                                <td>
+                                    @if (fullyPaid) { <span class="badge bg-success">Đã đủ</span> }
+                                    else if (paid > 0) { <span class="badge bg-warning text-dark">Một phần</span> }
+                                    else { <span class="badge bg-danger">Chưa nộp</span> }
+                                </td>
+                                <td>
+                                    @if (!fullyPaid)
+                                    {
+                                        <a asp-action="RecordPayment"
+                                           asp-route-courseFeeId="@fee.Id"
+                                           asp-route-studentNumber="@student.StudentNumber"
+                                           class="btn btn-sm btn-success">
+                                            <i class="bi bi-plus-circle me-1"></i>Ghi nhận
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}
+
+<!-- Payment history -->
+@if (Model.AllPayments.Any())
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <span class="fw-semibold"><i class="bi bi-clock-history me-2"></i>Lịch sử giao dịch – @Model.Course.Code</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0 align-middle">
+                <thead class="table-light">
+                    <tr><th>Thời gian</th><th>SV</th><th>Khoản phí</th><th>Phương thức</th><th class="text-end">Số tiền</th><th>Người ghi</th><th>Ghi chú</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.AllPayments.OrderByDescending(x => x.PaidAt))
+                    {
+                        var feeLabel = Model.Fees.FirstOrDefault(f => f.Id == p.CourseFeeId)?.Label ?? p.CourseFeeId;
+                        <tr>
+                            <td class="text-muted small">@p.PaidAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@p.StudentNumber</td>
+                            <td class="small">@feeLabel</td>
+                            <td><span class="badge bg-secondary">@p.Method</span></td>
+                            <td class="text-end text-success fw-semibold">@p.AmountPaid.ToString("N0") ₫</td>
+                            <td class="text-muted small">@p.RecordedBy</td>
+                            <td class="text-muted small">@p.Note</td>
+                            <td>
+                                <form asp-action="DeletePayment" method="post" onsubmit="return confirm('Xoá giao dịch này?')">
+                                    <input type="hidden" name="id" value="@p.Id" />
+                                    <input type="hidden" name="courseCode" value="@Model.Course.Code" />
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

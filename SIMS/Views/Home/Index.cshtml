@@ -1,0 +1,547 @@
+@{
+    ViewData["Title"] = User.Identity?.IsAuthenticated == true ? "Dashboard" : "Cao đẳng Anh Quốc BTEC FPT";
+    var currentStudent = ViewBag.CurrentStudent as Student;
+    var currentTeacher = ViewBag.CurrentTeacher as Teacher;
+    var scheduleActivities = ViewBag.ScheduleActivities as List<ScheduleDetailItem> ?? new();
+    var myTeachingSchedules = ViewBag.MyTeachingSchedules as List<ScheduleDetailItem> ?? new();
+    var mySchedules = ViewBag.MySchedules as List<ScheduleDetailItem> ?? new();
+    var recentNotifications = ViewBag.Notifications as List<Notification> ?? new();
+    var userKey = ViewBag.UserKey as string ?? "";
+    decimal? avgScore = ViewBag.AverageScore as decimal?;
+    string standing = avgScore switch
+    {
+        null => "Pending",
+        >= 70m => "Distinction",
+        >= 60m => "Merit",
+        >= 40m => "Pass",
+        _ => "Refer"
+    };
+}
+
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <!-- PUBLIC BTEC FPT SHOWCASE LANDING PAGE -->
+    <div class="hero p-4 p-md-5 mb-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+                <span class="badge hero-badge rounded-pill px-3 py-2 mb-3">
+                    <i class="bi bi-award-fill me-1"></i> Pearson BTEC UK · Tập đoàn FPT
+                </span>
+                <h1 class="display-5 fw-bold mb-3">Cao đẳng Anh Quốc BTEC FPT</h1>
+                <p class="lead mb-4">Đào tạo chuẩn quốc tế Anh Quốc với 100% thực hành dự án doanh nghiệp, cấp bằng Higher National Diploma (HND) có giá trị toàn cầu và chuyển tiếp 700+ đại học thế giới.</p>
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <a class="btn btn-light btn-lg text-primary fw-bold px-4" asp-controller="Account" asp-action="Register">
+                        <i class="bi bi-person-plus-fill me-2"></i>Đăng ký ngay
+                    </a>
+                    <a class="btn btn-outline-light btn-lg px-4" asp-controller="Account" asp-action="Login">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Đăng nhập cổng đào tạo
+                    </a>
+                </div>
+                <div class="row g-2 small text-white-50">
+                    <div class="col-4"><div class="fw-bold fs-5 text-white">98%</div><div>Có việc làm sau tốt nghiệp</div></div>
+                    <div class="col-4"><div class="fw-bold fs-5 text-white">700+</div><div>Đại học quốc tế liên thông</div></div>
+                    <div class="col-4"><div class="fw-bold fs-5 text-white">4 Cơ sở</div><div>Hà Nội · ĐN · HCM · Cần Thơ</div></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="rounded-4 overflow-hidden shadow-lg border border-white border-opacity-25 bg-white">
+                    <img src="~/images/Screenshot 2026-12-06 160431.png" class="img-fluid w-100" alt="Khuôn viên Cao đẳng Anh Quốc BTEC FPT" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DANH HIEU & CHUNG CHI -->
+    <section class="mb-5">
+        <div class="text-center mb-4">
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2"><i class="bi bi-trophy-fill me-1"></i>Uy tín &amp; Kiểm định Quốc tế</span>
+            <h2 class="h3 fw-bold">Danh hiệu &amp; Chứng chỉ tại BTEC FPT</h2>
+            <p class="text-secondary mb-0">Chương trình được kiểm định trực tiếp bởi Pearson — tổ chức giáo dục hàng đầu Vương quốc Anh.</p>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-primary-subtle text-primary mb-3"><i class="bi bi-patch-check-fill"></i></div>
+                    <h3 class="h6 fw-bold">Bằng Pearson BTEC Level 5 HND</h3>
+                    <p class="small text-secondary mb-0">Văn bằng Cao đẳng Quốc gia Anh Quốc do Pearson UK cấp, được công nhận tại hơn 100 quốc gia và chuyển tiếp thẳng năm cuối đại học.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-warning-subtle text-warning mb-3"><i class="bi bi-award-fill"></i></div>
+                    <h3 class="h6 fw-bold">Đối tác Xuất sắc của Pearson</h3>
+                    <p class="small text-secondary mb-0">Vinh danh chuẩn kiểm định chất lượng đào tạo, đội ngũ giảng viên chuẩn quốc tế và quy trình đánh giá độc lập (IV/EE).</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-success-subtle text-success mb-3"><i class="bi bi-stars"></i></div>
+                    <h3 class="h6 fw-bold">Top 10 Thương hiệu Giáo dục Uy tín</h3>
+                    <p class="small text-secondary mb-0">Được cộng đồng công nghệ và doanh nghiệp đánh giá cao nhờ mô hình học tập gắn liền dự án thực tế tại FPT.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-info-subtle text-info mb-3"><i class="bi bi-briefcase-fill"></i></div>
+                    <h3 class="h6 fw-bold">Chứng chỉ Kỹ năng &amp; Ngoại ngữ</h3>
+                    <p class="small text-secondary mb-0">Tích hợp tiếng Anh học thuật, kỹ năng Agile/Scrum và chứng chỉ thực tập doanh nghiệp (OJT) ngay trong khóa học.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BANG DANH GIA THANH TICH -->
+    <section class="mb-5">
+        <div class="card">
+            <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h2 class="h5 fw-bold mb-0"><i class="bi bi-bar-chart-steps text-primary me-2"></i>Bảng Đánh Giá Thành Tích &amp; Chuẩn Xếp Loại BTEC</h2>
+                    <div class="small text-secondary">Đánh giá 100% qua bài tập lớn (Assignment), đồ án thực tế và thuyết trình bảo vệ hội đồng — không thi học thuộc.</div>
+                </div>
+                <span class="unit-pill">Pearson BTEC UK Standard</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Xếp loại BTEC</th>
+                            <th>Thang điểm quy đổi</th>
+                            <th>Tiêu chí năng lực đầu ra</th>
+                            <th>Thành tích sinh viên BTEC FPT</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge text-bg-success px-3 py-2">Distinction (Xuất sắc)</span></td>
+                            <td class="fw-bold">70 – 100 điểm</td>
+                            <td class="small">Giải pháp tối ưu, tư duy phản biện sắc bén, sản phẩm hoàn thiện đạt chuẩn doanh nghiệp.</td>
+                            <td class="small text-secondary">Học bổng 30%–100%, cơ hội tuyển thẳng thực tập FPT Software &amp; liên thông danh giá.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge text-bg-primary px-3 py-2">Merit (Khá Giỏi)</span></td>
+                            <td class="fw-bold">60 – 69 điểm</td>
+                            <td class="small">Phân tích rõ ràng, áp dụng tốt kỹ thuật lập trình/quản trị dự án và làm việc nhóm hiệu quả.</td>
+                            <td class="small text-secondary">Chiếm tỷ lệ cao trong các cuộc thi Hackathon, BTEC Innovation &amp; dự án thực chiến.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge text-bg-info px-3 py-2">Pass (Đạt chuẩn)</span></td>
+                            <td class="fw-bold">40 – 59 điểm</td>
+                            <td class="small">Hoàn thành đầy đủ các chuẩn đầu ra (Learning Outcomes) của từng học phần BTEC.</td>
+                            <td class="small text-secondary">Đáp ứng nền tảng chuyên môn vững chắc để làm việc tại doanh nghiệp CNTT.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge text-bg-danger px-3 py-2">Refer (Cần bổ sung)</span></td>
+                            <td class="fw-bold">&lt; 40 điểm</td>
+                            <td class="small">Cần chỉnh sửa hoặc hoàn thiện thêm tiêu chí đánh giá theo góp ý trực tiếp từ giảng viên.</td>
+                            <td class="small text-secondary">Được giảng viên &amp; cố vấn học tập hỗ trợ 1-1 để hoàn thành học phần.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- HINH SINH VIEN DANH GIA CAO VE TRUONG -->
+    <section class="mb-5">
+        <div class="text-center mb-4">
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2"><i class="bi bi-chat-quote-fill me-1"></i>Góc nhìn sinh viên</span>
+            <h2 class="h3 fw-bold">Sinh viên tiêu biểu nói gì về BTEC FPT?</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="course-card">
+                    <div>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <img src="~/images/Screenshot 2026-12-06 161010.png" alt="Nguyễn Minh Anh" class="rounded-4 border" style="width:72px;height:72px;object-fit:cover;" />
+                            <div>
+                                <div class="fw-bold">Nguyễn Minh Anh</div>
+                                <div class="small text-secondary">Software Engineering · K2025</div>
+                                <div class="text-warning small"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i> <span class="text-dark fw-semibold">Distinction</span></div>
+                            </div>
+                        </div>
+                        <p class="small text-secondary mb-0">“Mỗi môn học tại BTEC FPT đều là một dự án thật. Thầy cô hỗ trợ rất sát từ thiết kế kiến trúc phần mềm đến bảo vệ đồ án, giúp mình tự tin nhận offer ngay từ kỳ thực tập.”</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="course-card">
+                    <div>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <img src="~/images/Screenshot 2026-12-06 161124.png" alt="Trần Hoàng Nam" class="rounded-4 border" style="width:72px;height:72px;object-fit:cover;" />
+                            <div>
+                                <div class="fw-bold">Trần Hoàng Nam</div>
+                                <div class="small text-secondary">BTEC Computing · Quán quân Hackathon</div>
+                                <div class="text-warning small"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i> <span class="text-dark fw-semibold">5.0 / 5</span></div>
+                            </div>
+                        </div>
+                        <p class="small text-secondary mb-0">“Cơ sở vật chất hiện đại, phòng lab cấu hình cao và môi trường năng động. Hệ thống cổng học tập giúp xem lịch học, chọn môn và theo dõi biểu đồ điểm rất trực quan.”</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="course-card">
+                    <div>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <img src="~/images/Screenshot 2026-12-06 161046.png" alt="Lê Thảo Vy" class="rounded-4 border" style="width:72px;height:72px;object-fit:cover;" />
+                            <div>
+                                <div class="fw-bold">Lê Thảo Vy</div>
+                                <div class="small text-secondary">Chuyển tiếp ĐH Greenwich (UK)</div>
+                                <div class="text-warning small"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i> <span class="text-dark fw-semibold">HND Level 5</span></div>
+                            </div>
+                        </div>
+                        <p class="small text-secondary mb-0">“Nhờ bằng BTEC HND Level 5, mình được miễn giảm 2 năm đại học khi chuyển tiếp sang Anh Quốc. Tiếng Anh chuyên ngành và kỹ năng thuyết trình học tại trường giúp ích cực lớn.”</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DANH GIA TRONG NUOC VA NUOC NGOAI -->
+    <section class="mb-4">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header bg-white py-3">
+                        <h3 class="h5 fw-bold mb-0"><i class="bi bi-globe-europe-africa text-primary me-2"></i>Đánh giá từ Tổ chức &amp; Đại học Quốc tế</h3>
+                    </div>
+                    <div class="card-body p-4 d-flex flex-column gap-3">
+                        <div class="p-3 rounded-3 bg-light border">
+                            <div class="fw-bold">Pearson Education (Vương quốc Anh)</div>
+                            <p class="small text-secondary mb-0">“BTEC FPT duy trì chuẩn kiểm định chất lượng giảng dạy và chấm điểm nội bộ (Internal Verification) nghiêm ngặt, giúp sinh viên Việt Nam đạt năng lực tương đương sinh viên tại UK.”</p>
+                        </div>
+                        <div class="p-3 rounded-3 bg-light border">
+                            <div class="fw-bold">Đại học Greenwich &amp; Coventry University (UK)</div>
+                            <p class="small text-secondary mb-0">“Sinh viên tốt nghiệp BTEC HND Level 5 từ BTEC FPT hòa nhập nhanh chóng vào năm cuối cử nhân, nổi bật ở kỹ năng lập trình và làm việc nhóm quốc tế.”</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header bg-white py-3">
+                        <h3 class="h5 fw-bold mb-0"><i class="bi bi-building-check text-primary me-2"></i>Đánh giá từ Doanh nghiệp &amp; Tổ chức Trong nước</h3>
+                    </div>
+                    <div class="card-body p-4 d-flex flex-column gap-3">
+                        <div class="p-3 rounded-3 bg-light border">
+                            <div class="fw-bold">FPT Software &amp; Khối Doanh nghiệp CNTT</div>
+                            <p class="small text-secondary mb-0">“Thực tập sinh BTEC FPT bắt nhịp nhanh với quy trình phát triển phần mềm thực tế, nắm chắc nền tảng OOP, Web và đọc hiểu tài liệu tiếng Anh thành thạo.”</p>
+                        </div>
+                        <div class="p-3 rounded-3 bg-light border">
+                            <div class="fw-bold">Cộng đồng Công nghệ &amp; Nhà tuyển dụng Việt Nam</div>
+                            <p class="small text-secondary mb-0">“Chương trình 2 năm tinh gọn nhưng tập trung 100% kỹ năng nghề nghiệp giúp sinh viên sẵn sàng tham gia các dự án doanh nghiệp ngay sau khi ra trường.”</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+else
+{
+    <!-- AUTHENTICATED PORTAL DASHBOARD -->
+    <div class="hero p-4 p-md-5 mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge hero-badge rounded-pill px-3 py-2 mb-3">
+                    <i class="bi bi-stars me-1"></i> BTEC Academic Portal
+                </span>
+                <h1 class="display-6 fw-bold mb-2">
+                    @if (User.IsInRole("Student") && currentStudent is not null)
+                    {
+                        <span>Welcome back, @currentStudent.FullName</span>
+                    }
+                    else if (User.IsInRole("Teacher"))
+                    {
+                        <span>Welcome back, @(currentTeacher?.FullName ?? User.Identity?.Name)</span>
+                    }
+                    else
+                    {
+                        <span>A smarter workspace for BTEC learning.</span>
+                    }
+                </h1>
+                <p class="lead mb-4">
+                    @if (User.IsInRole("Student") && currentStudent is not null)
+                    {
+                        <span>@currentStudent.StudentNumber · @currentStudent.Email · @currentStudent.Course</span>
+                    }
+                    else if (User.IsInRole("Teacher") && currentTeacher is not null)
+                    {
+                        <span>@currentTeacher.TeacherCode · @currentTeacher.Email · Department of @currentTeacher.Department</span>
+                    }
+                    else
+                    {
+                        <span>Track student progress, arrange BTEC class schedules, manage courses, and review academic transcripts in one unified portal.</span>
+                    }
+                </p>
+                @if (User.IsInRole("Administrator"))
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-light text-primary fw-semibold px-3" asp-controller="Schedules" asp-action="Index"><i class="bi bi-calendar-plus me-1"></i>Arrange schedules</a>
+                        <a class="btn btn-outline-light px-3" asp-controller="Students" asp-action="Index"><i class="bi bi-people me-1"></i>Students</a>
+                        <a class="btn btn-outline-light px-3" asp-controller="Teachers" asp-action="Index"><i class="bi bi-person-workspace me-1"></i>Teachers</a>
+                        <a class="btn btn-outline-light px-3" asp-controller="Marks" asp-action="Index"><i class="bi bi-award me-1"></i>Grades</a>
+                    </div>
+                }
+                else if (User.IsInRole("Teacher"))
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-light text-primary fw-semibold px-3" asp-controller="Schedules" asp-action="Teaching"><i class="bi bi-person-video3 me-1"></i>My teaching schedule</a>
+                        <a class="btn btn-outline-light px-3" asp-controller="Students" asp-action="Index"><i class="bi bi-people me-1"></i>My class students</a>
+                        <a class="btn btn-outline-light px-3" asp-controller="Marks" asp-action="Index"><i class="bi bi-award me-1"></i>Manage grades</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-light text-primary fw-semibold px-3" asp-controller="Portal" asp-action="Schedule"><i class="bi bi-calendar-check me-1"></i>My class schedule</a>
+                        <a class="btn btn-outline-light px-3" asp-controller="Portal" asp-action="Courses"><i class="bi bi-journal-check me-1"></i>Select &amp; view courses</a>
+                        <a class="btn btn-outline-light px-3" asp-controller="Portal" asp-action="Transcript"><i class="bi bi-file-earmark-bar-graph me-1"></i>View transcript</a>
+                    </div>
+                }
+            </div>
+            <div class="col-lg-4 d-none d-lg-block">
+                <div class="p-3 rounded-4" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);">
+                    <div class="small text-uppercase text-white-50 fw-bold mb-2">BTEC Grading Framework</div>
+                    <div class="d-flex justify-content-between small py-1 border-bottom border-white border-opacity-10"><span>Distinction</span><span class="fw-semibold">70 – 100</span></div>
+                    <div class="d-flex justify-content-between small py-1 border-bottom border-white border-opacity-10"><span>Merit</span><span class="fw-semibold">60 – 69</span></div>
+                    <div class="d-flex justify-content-between small py-1 border-bottom border-white border-opacity-10"><span>Pass</span><span class="fw-semibold">40 – 59</span></div>
+                    <div class="d-flex justify-content-between small pt-1"><span>Refer</span><span class="fw-semibold">&lt; 40</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (recentNotifications.Count > 0)
+    {
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-bell-fill text-primary me-2"></i>Thông báo mới nhất dành cho bạn</h2>
+                <a class="small text-decoration-none fw-semibold" asp-controller="Notifications" asp-action="Index">Xem tất cả (@ViewBag.UnreadNotifications chưa đọc) →</a>
+            </div>
+            <div class="list-group list-group-flush">
+            @foreach (var n in recentNotifications)
+            {
+                var isRead = n.IsReadBy(userKey);
+                <div class="list-group-item py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2 @(isRead ? "" : "bg-warning-subtle bg-opacity-50")">
+                    <div>
+                        @if (!isRead) { <span class="badge bg-danger me-1">Mới</span> }
+                        <span class="badge bg-light text-dark border me-1">@n.Category</span>
+                        <strong class="small">@n.Title</strong>
+                        <span class="small text-secondary ms-1">— @n.Message</span>
+                    </div>
+                    <span class="text-muted small">@n.CreatedAt.ToLocalTime().ToString("dd/MM HH:mm")</span>
+                </div>
+            }
+            </div>
+        </div>
+    }
+
+    @if (User.IsInRole("Student") && currentStudent is not null)
+    {
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div><div class="text-secondary small fw-semibold text-uppercase">My Classes</div><div class="display-6 fw-bold mt-1">@ViewBag.MyScheduleCount</div></div>
+                        <span class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-calendar-check"></i></span>
+                    </div>
+                    <a asp-controller="Portal" asp-action="Schedule">Open schedule &amp; rate teacher <i class="bi bi-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div><div class="text-secondary small fw-semibold text-uppercase">Enrolled Units</div><div class="display-6 fw-bold mt-1">@ViewBag.EnrolledCount</div></div>
+                        <span class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-journal-check"></i></span>
+                    </div>
+                    <a asp-controller="Portal" asp-action="Courses">Select courses <i class="bi bi-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div><div class="text-secondary small fw-semibold text-uppercase">Graded Items</div><div class="display-6 fw-bold mt-1">@ViewBag.MarkCount</div></div>
+                        <span class="stat-icon bg-info-subtle text-info"><i class="bi bi-clipboard2-check"></i></span>
+                    </div>
+                    <a asp-controller="Portal" asp-action="Transcript">View visual transcript <i class="bi bi-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div><div class="text-secondary small fw-semibold text-uppercase">Average Score</div><div class="display-6 fw-bold mt-1">@(avgScore is decimal avg ? $"{avg:0.#}" : "—")</div></div>
+                        <span class="stat-icon bg-success-subtle text-success"><i class="bi bi-trophy"></i></span>
+                    </div>
+                    @if (avgScore is decimal bar)
+                    {
+                        <div class="progress mb-2" style="height:6px;"><div class="progress-bar bg-primary" style="width:@Math.Clamp(bar, 0, 100)%"></div></div>
+                    }
+                    <div class="small text-secondary">Standing: <strong class="text-dark">@standing</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="h5 fw-bold mb-0"><i class="bi bi-calendar-check text-primary me-2"></i>My Timetable</h2>
+                    <div class="small text-secondary">Only your personal classes and study sessions are shown here.</div>
+                </div>
+                <a class="btn btn-sm btn-outline-primary" asp-controller="Portal" asp-action="Schedule">Full Schedule <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Day &amp; Session</th><th>Class</th><th>Course</th><th>Teacher</th><th>Room</th></tr></thead>
+                    <tbody>
+                    @foreach (var item in mySchedules)
+                    {
+                        <tr>
+                            <td><div class="fw-semibold">@item.Schedule.DayOfWeek</div><div class="small text-secondary">@item.Schedule.Session</div></td>
+                            <td><span class="badge text-bg-dark">@item.Schedule.ClassName</span></td>
+                            <td><span class="unit-pill">@item.Schedule.CourseCode</span><div class="small text-secondary mt-1">@item.CourseName</div></td>
+                            <td class="fw-semibold">@item.Schedule.TeacherName</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.Schedule.Room) ? "TBA" : item.Schedule.Room)</td>
+                        </tr>
+                    }
+                    @if (mySchedules.Count == 0)
+                    {
+                        <tr><td colspan="5" class="text-center text-secondary py-4">No class schedule assigned to your enrollments yet.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else if (User.IsInRole("Teacher"))
+    {
+        <div class="row g-3 mb-4">
+            <div class="col-md-4"><div class="stat-card"><div class="d-flex justify-content-between align-items-start mb-3"><div><div class="text-secondary small fw-semibold text-uppercase">My Teaching Sessions</div><div class="display-5 fw-bold mt-1">@ViewBag.MyScheduleCount</div></div><span class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-person-video3"></i></span></div><a asp-controller="Schedules" asp-action="Teaching">View my classes <i class="bi bi-arrow-right ms-1"></i></a></div></div>
+            <div class="col-md-4"><div class="stat-card"><div class="d-flex justify-content-between align-items-start mb-3"><div><div class="text-secondary small fw-semibold text-uppercase">My Class Students</div><div class="display-5 fw-bold mt-1">@ViewBag.MyStudentCount</div></div><span class="stat-icon bg-info-subtle text-info"><i class="bi bi-people-fill"></i></span></div><a asp-controller="Students" asp-action="Index">Students in my classes <i class="bi bi-arrow-right ms-1"></i></a></div></div>
+            <div class="col-md-4"><div class="stat-card"><div class="d-flex justify-content-between align-items-start mb-3"><div><div class="text-secondary small fw-semibold text-uppercase">My Courses</div><div class="display-5 fw-bold mt-1">@ViewBag.MyCourseCount</div></div><span class="stat-icon bg-success-subtle text-success"><i class="bi bi-journal-bookmark-fill"></i></span></div><a asp-controller="Marks" asp-action="Index">Manage class grades <i class="bi bi-arrow-right ms-1"></i></a></div></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="h5 fw-bold mb-0"><i class="bi bi-person-video3 text-primary me-2"></i>My Teaching Schedule</h2>
+                    <div class="small text-secondary">Only the classes you teach and the students in those classes are visible.</div>
+                </div>
+                <a class="btn btn-sm btn-outline-primary" asp-controller="Schedules" asp-action="Teaching">Open Class Rosters &amp; Reviews <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Day &amp; Session</th><th>Class</th><th>Course</th><th>Room</th><th>Students in Class</th></tr></thead>
+                    <tbody>
+                    @foreach (var item in myTeachingSchedules)
+                    {
+                        <tr>
+                            <td><div class="fw-semibold">@item.Schedule.DayOfWeek</div><div class="small text-secondary">@item.Schedule.Session</div></td>
+                            <td><span class="badge text-bg-dark">@item.Schedule.ClassName</span></td>
+                            <td><span class="unit-pill">@item.Schedule.CourseCode</span><div class="small text-secondary mt-1">@item.CourseName</div></td>
+                            <td>@(string.IsNullOrWhiteSpace(item.Schedule.Room) ? "TBA" : item.Schedule.Room)</td>
+                            <td>
+                                @if (item.Students.Count == 0)
+                                {
+                                    <span class="small text-secondary">No students yet</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary-subtle text-primary me-1">@item.Students.Count</span>
+                                    <span class="small text-secondary">@string.Join(", ", item.Students.Select(s => $"{s.FullName} ({s.StudentNumber})"))</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (myTeachingSchedules.Count == 0)
+                    {
+                        <tr><td colspan="5" class="text-center text-secondary py-4">No teaching sessions assigned to you yet.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else if (User.IsInRole("Administrator"))
+    {
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div><div class="text-secondary small fw-semibold text-uppercase">Students</div><div class="display-6 fw-bold mt-1">@ViewBag.StudentCount</div></div>
+                        <span class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-people-fill"></i></span>
+                    </div>
+                    <a asp-controller="Students" asp-action="Index">Manage students <i class="bi bi-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div><div class="text-secondary small fw-semibold text-uppercase">Teachers</div><div class="display-6 fw-bold mt-1">@ViewBag.TeacherCount</div></div>
+                        <span class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-person-workspace"></i></span>
+                    </div>
+                    <a asp-controller="Teachers" asp-action="Index">Manage teachers <i class="bi bi-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div><div class="text-secondary small fw-semibold text-uppercase">BTEC Units</div><div class="display-6 fw-bold mt-1">@ViewBag.CourseCount</div></div>
+                        <span class="stat-icon bg-success-subtle text-success"><i class="bi bi-journal-bookmark-fill"></i></span>
+                    </div>
+                    <a asp-controller="Courses" asp-action="Index">Browse courses <i class="bi bi-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div><div class="text-secondary small fw-semibold text-uppercase">Scheduled Classes</div><div class="display-6 fw-bold mt-1">@ViewBag.ScheduleCount</div></div>
+                        <span class="stat-icon bg-info-subtle text-info"><i class="bi bi-calendar-week"></i></span>
+                    </div>
+                    <a asp-controller="Schedules" asp-action="Index">Arrange schedules <i class="bi bi-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h2 class="h5 fw-bold mb-0"><i class="bi bi-activity text-primary me-2"></i>All Schedule Activity (Admin)</h2>
+                    <div class="small text-secondary">Complete overview of all teachers, classes, sessions, and participating students.</div>
+                </div>
+                <a class="btn btn-sm btn-outline-primary" asp-controller="Schedules" asp-action="Board">Open Full Timetable Board <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Day &amp; Session</th><th>Class</th><th>Course</th><th>Teacher</th><th>Room</th><th>Participating Students</th></tr></thead>
+                    <tbody>
+                    @foreach (var item in scheduleActivities.Take(10))
+                    {
+                        <tr>
+                            <td><div class="fw-semibold">@item.Schedule.DayOfWeek</div><div class="small text-secondary">@item.Schedule.Session</div></td>
+                            <td><span class="badge text-bg-dark">@item.Schedule.ClassName</span></td>
+                            <td><span class="unit-pill">@item.Schedule.CourseCode</span><div class="small text-secondary mt-1">@item.CourseName</div></td>
+                            <td class="fw-semibold">@item.Schedule.TeacherName</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.Schedule.Room) ? "TBA" : item.Schedule.Room)</td>
+                            <td>
+                                @if (item.Students.Count == 0)
+                                {
+                                    <span class="small text-secondary">No students yet</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary-subtle text-primary me-1">@item.Students.Count</span>
+                                    <span class="small text-secondary">@string.Join(", ", item.Students.Select(s => s.FullName))</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (scheduleActivities.Count == 0)
+                    {
+                        <tr><td colspan="6" class="text-center text-secondary py-4">No classes have been scheduled yet.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}

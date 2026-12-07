@@ -1,0 +1,137 @@
+@model StudentCoursesViewModel
+@{
+    ViewData["Title"] = "My Courses";
+}
+<div class="page-header">
+    <div>
+        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2"><i class="bi bi-journal-check me-1"></i>Student Course Portal</span>
+        <h1 class="h2 fw-bold mb-1">My Courses &amp; Unit Selection</h1>
+        <p class="text-secondary mb-0">@Model.Student.FullName (@Model.Student.StudentNumber) · @Model.Student.Email · @Model.Student.Course</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-action="Schedule"><i class="bi bi-calendar-check me-1"></i>My Schedule</a>
+        <a class="btn btn-primary" asp-action="Transcript"><i class="bi bi-file-earmark-bar-graph me-1"></i>View Transcript</a>
+    </div>
+</div>
+
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0"><i class="bi bi-bookmark-check-fill text-primary me-2"></i>Enrolled Courses (@Model.EnrolledCourses.Count)</h2>
+    </div>
+    @if (Model.EnrolledCourses.Count == 0)
+    {
+        <div class="card"><div class="card-body text-center text-secondary py-5">
+            <i class="bi bi-journal-plus fs-1 text-primary opacity-50 d-block mb-2"></i>
+            You have not selected any courses yet. Choose from available courses below.
+        </div></div>
+    }
+    else
+    {
+        <div class="row g-3">
+        @foreach (var item in Model.EnrolledCourses)
+        {
+            <div class="col-md-6 col-xl-4">
+                <div class="course-card">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="unit-pill">@item.Course.Code</span>
+                            <span class="small text-secondary"><i class="bi bi-calendar3 me-1"></i>@item.EnrolledAt.ToString("dd MMM yyyy")</span>
+                        </div>
+                        <h3 class="h6 fw-bold mb-2">@item.Course.Name</h3>
+                        <div class="small text-secondary mb-3"><i class="bi bi-person-badge me-1"></i>@(string.IsNullOrWhiteSpace(item.Course.TeacherName) ? "TBA" : item.Course.TeacherName)</div>
+                        @if (item.AverageScore is decimal avg)
+                        {
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="text-secondary">Average (@item.MarkCount assessment(s))</span>
+                                    <strong class="text-primary">@avg.ToString("0.#") / 100</strong>
+                                </div>
+                                <div class="progress" style="height:6px;"><div class="progress-bar bg-primary" style="width:@Math.Clamp(avg, 0, 100)%"></div></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-3"><span class="badge text-bg-light text-secondary border">No grades recorded yet</span></div>
+                        }
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Transcript" asp-route-courseCode="@item.Course.Code"><i class="bi bi-bar-chart-line me-1"></i>Grades</a>
+                        @if (item.MarkCount == 0)
+                        {
+                            <form class="d-inline" asp-action="Drop" method="post" onsubmit="return confirm('Drop @item.Course.Code?')">
+                                <input type="hidden" name="courseCode" value="@item.Course.Code" />
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Drop</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="small text-muted"><i class="bi bi-lock me-1"></i>Graded</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+        </div>
+    }
+</div>
+
+<div class="card">
+    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h2 class="h5 fw-bold mb-0"><i class="bi bi-plus-square-dotted text-primary me-2"></i>Available Courses to Select (@Model.AvailableCourses.Count)</h2>
+            <div class="small text-secondary">Browse BTEC units and select one or multiple courses to enroll.</div>
+        </div>
+        <form method="get" class="d-flex gap-2">
+            <input class="form-control form-control-sm" name="search" value="@Model.Search" placeholder="Search code, name or teacher" />
+            <button class="btn btn-sm btn-outline-primary" type="submit"><i class="bi bi-search me-1"></i>Search</button>
+        </form>
+    </div>
+    @if (Model.AvailableCourses.Count == 0)
+    {
+        <div class="card-body text-center text-secondary py-5">
+            @(string.IsNullOrWhiteSpace(Model.Search) ? "You are already enrolled in all available courses." : "No matching courses found.")
+        </div>
+    }
+    else
+    {
+        <form asp-action="EnrollSelected" method="post">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width:44px;"><input class="form-check-input" type="checkbox" id="select-all-courses" title="Select all" onclick="document.querySelectorAll('input[name=selectedCourses]').forEach(c => c.checked = this.checked)" /></th>
+                            <th>Code</th>
+                            <th>Course name</th>
+                            <th>Teacher</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var c in Model.AvailableCourses)
+                    {
+                        <tr>
+                            <td><input class="form-check-input" type="checkbox" name="selectedCourses" value="@c.Code" id="chk-@c.Code" /></td>
+                            <td><label class="unit-pill mb-0" style="cursor:pointer;" for="chk-@c.Code">@c.Code</label></td>
+                            <td class="fw-semibold">@c.Name</td>
+                            <td class="text-secondary"><i class="bi bi-person me-1"></i>@c.TeacherName</td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-primary" type="submit" form="enroll-one-@c.Code"><i class="bi bi-plus-lg me-1"></i>Enroll</button>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span class="small text-secondary"><i class="bi bi-info-circle me-1"></i>Tick multiple courses to enroll at once, or click Enroll on a single course.</span>
+                <button class="btn btn-primary" type="submit"><i class="bi bi-check2-all me-1"></i>Enroll selected courses</button>
+            </div>
+        </form>
+        @foreach (var c in Model.AvailableCourses)
+        {
+            <form id="enroll-one-@c.Code" asp-action="Enroll" method="post" class="d-none">
+                <input type="hidden" name="courseCode" value="@c.Code" />
+            </form>
+        }
+    }
+</div>

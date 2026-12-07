@@ -1,0 +1,9 @@
+Id,Username,DisplayName,Role,PasswordHash,IsActive,Email,StudentNumber,TeacherCode
+c89158496a4c426c90ee1f8307aff5d6,admin,System Administrator,Administrator,AQAAAAIAAYagAAAAEMFdp0AX1zgpdkfSGruPFPHMj0t2OZH8trj+xSw8Az9ZJZgSSyUlxw9HXfxS+5kg1g==,True,,,
+e4e6208b942447b0ab21b087658ad9fa,teacher,Demo Teacher,Teacher,AQAAAAIAAYagAAAAEKhnLdujeiHrlIBaUnXi7RgYqT+kuH6uB81KSXkCS+9hGW7cW6VZnezJFKnRYsCUmw==,True,teacher@btec.local,,GV001
+45d106fa33824d8ba63e2404c840a4aa,student,Demo Student,Student,AQAAAAIAAYagAAAAENy3mTnVk2trpiKKG8GDlEanvsxKW/WBrnwLsHJelOsffv5JaOnwm+QLXNjEJXCtBg==,True,student@example.com,STU001,
+39710a71f3634eaa91956a2186fb6abd,stu002,Alex Nguyen,Student,AQAAAAIAAYagAAAAEN/ucRb+p2BJet1MKVmXbiuc1Biju6NtjDPP0bGgx6Fqar8/VTiufS0n4AoH7xcMTw==,True,alex@example.com,STU002,
+8c1568c2138a47b8b7b1b00f49a122b1,bh28443,Nguyen Khanh Duy,Student,AQAAAAIAAYagAAAAEPPCHImMML8CeM95Nkq1RKvPY4ea5YAV5kuG3PIjjqyMzvZqtrm245mTu22WIxCcbQ==,True,Duynk@gmail.com,BH28443,
+a70269208a6740cea742ebcb9d6e1017,gv004,Nguyen Khanh Duy,Teacher,AQAAAAIAAYagAAAAECoEbcUSJ7bDt5Xazt3VfMJ42O8pHT2eeVp+b3G0gXSB2eC6KFfLWZJ+R2aSQJ5kSQ==,True,buithanh3786900@gmail.com,,GV004
+0b20fc0ae37041f986825cc51d8640bf,gv006,Thanh Bui Ngoc,Teacher,AQAAAAIAAYagAAAAECLQcZ7l7MRyKtCNx9LoV4ox9Nwt4sidHaEtycXs40QZ4ebf5ynJ/+Au7D5K3q8ghg==,True,buithanh@gmail.com,,GV006
+7f590252f2f24af99eddbc232f1fe6b5,bh28442,Nguyen Khanh Duy,Student,AQAAAAIAAYagAAAAECu+0MLV6iOmpEGqu4q1YbRTS598e9zmTOre7XvCeTr1h0u67AFXSK3GVUyiS9owXQ==,True,Duk@gmail.com,BH28442,

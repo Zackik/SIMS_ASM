@@ -1,0 +1,202 @@
+@model StudentScheduleViewModel
+@{
+    ViewData["Title"] = "My Schedule";
+    var reviewByKey = Model.MyReviews.ToDictionary(
+        r => $"{r.TeacherCode}|{r.CourseCode}",
+        r => r,
+        StringComparer.OrdinalIgnoreCase);
+}
+<div class="page-header">
+    <div>
+        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2"><i class="bi bi-calendar-check me-1"></i>Personal Timetable</span>
+        <h1 class="h2 fw-bold mb-1">My Class Schedule</h1>
+        <p class="text-secondary mb-0">@Model.Student.FullName (@Model.Student.StudentNumber) · @Model.Student.Email · @Model.Student.Course</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-action="Courses"><i class="bi bi-journal-check me-1"></i>Select Courses</a>
+        <a class="btn btn-primary" asp-action="Transcript"><i class="bi bi-file-earmark-bar-graph me-1"></i>View Transcript</a>
+    </div>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="card"><div class="card-body text-center py-5 text-secondary">
+        <i class="bi bi-calendar2-week fs-1 text-primary opacity-50 d-block mb-2"></i>
+        No scheduled classes match your enrolled courses yet. <a asp-action="Courses">Check your course enrollments →</a>
+    </div></div>
+}
+else
+{
+    <div class="card mb-4">
+        <div class="card-header bg-white py-3">
+            <h2 class="h5 fw-bold mb-0"><i class="bi bi-grid-3x3-gap text-primary me-2"></i>Weekly Timetable</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered align-top mb-0">
+                <thead>
+                    <tr>
+                        <th style="min-width:165px;">Session / Day</th>
+                        @foreach (var day in ClassSchedule.DaysOrder)
+                        {
+                            <th style="min-width:165px;">@day</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var sess in ClassSchedule.SessionOptions)
+                {
+                    <tr>
+                        <td class="fw-semibold small bg-light">@sess</td>
+                        @foreach (var day in ClassSchedule.DaysOrder)
+                        {
+                            var slotItems = Model.Items.Where(i =>
+                                i.Schedule.DayOfWeek.Equals(day, StringComparison.OrdinalIgnoreCase) &&
+                                i.Schedule.Session.Equals(sess, StringComparison.OrdinalIgnoreCase)).ToList();
+                            <td class="p-2">
+                                @if (slotItems.Count == 0)
+                                {
+                                    <span class="text-muted small">—</span>
+                                }
+                                else
+                                {
+                                    <div class="d-flex flex-column gap-2">
+                                    @foreach (var item in slotItems)
+                                    {
+                                        <div class="p-2 rounded-3 border bg-white shadow-sm">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <span class="unit-pill">@item.Schedule.CourseCode</span>
+                                                <span class="badge text-bg-dark">@item.Schedule.ClassName</span>
+                                            </div>
+                                            <div class="fw-semibold small">@item.CourseName</div>
+                                            <div class="small text-secondary mt-1"><i class="bi bi-person-workspace me-1 text-primary"></i>@item.Schedule.TeacherName</div>
+                                            @if (!string.IsNullOrWhiteSpace(item.Schedule.Room))
+                                            {
+                                                <div class="small text-secondary"><i class="bi bi-geo-alt me-1 text-primary"></i>@item.Schedule.Room</div>
+                                            }
+                                        </div>
+                                    }
+                                    </div>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h2 class="h5 fw-bold mb-0"><i class="bi bi-list-ul text-primary me-2"></i>Lớp học &amp; Đánh giá giáo viên (@Model.Items.Count)</h2>
+            <span class="small text-secondary">Bạn có thể gửi hoặc cập nhật đánh giá giảng viên ngay tại lớp học của mình.</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Day &amp; Session</th><th>Class</th><th>Course</th><th>Teacher</th><th>Room</th><th class="text-end">Đánh giá GV</th></tr></thead>
+                <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    var key = $"{item.Schedule.TeacherCode}|{item.Schedule.CourseCode}";
+                    reviewByKey.TryGetValue(key, out var existingReview);
+                    <tr>
+                        <td><div class="fw-semibold">@item.Schedule.DayOfWeek</div><div class="small text-secondary">@item.Schedule.Session</div></td>
+                        <td><span class="badge text-bg-dark">@item.Schedule.ClassName</span></td>
+                        <td><span class="unit-pill">@item.Schedule.CourseCode</span><div class="small text-secondary mt-1">@item.CourseName</div></td>
+                        <td>
+                            <div class="fw-semibold">@item.Schedule.TeacherName</div>
+                            @if (existingReview is not null)
+                            {
+                                <div class="small text-warning">
+                                    @for (int i = 0; i < existingReview.Rating; i++) { <i class="bi bi-star-fill"></i> }
+                                    <span class="text-secondary ms-1">(@existingReview.Rating/5)</span>
+                                </div>
+                            }
+                        </td>
+                        <td>@(string.IsNullOrWhiteSpace(item.Schedule.Room) ? "TBA" : item.Schedule.Room)</td>
+                        <td class="text-end text-nowrap">
+                            @if (!string.IsNullOrWhiteSpace(item.Schedule.TeacherCode))
+                            {
+                                <button type="button"
+                                        class="btn btn-sm @(existingReview is null ? "btn-primary" : "btn-outline-primary")"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#reviewModal"
+                                        onclick="openReviewModal('@item.Schedule.TeacherCode','@item.Schedule.TeacherName.Replace("'", "\\'")','@item.Schedule.CourseCode','@item.Schedule.ClassName', @(existingReview?.Rating ?? 5), @(existingReview?.TeachingQuality ?? 5), @(existingReview?.Supportiveness ?? 5), '@(existingReview?.Comment.Replace("'", "\\'").Replace("\r", "").Replace("\n", " ") ?? "")')">
+                                    <i class="bi bi-star-fill me-1"></i>@(existingReview is null ? "Đánh giá GV" : "Sửa đánh giá")
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Đánh giá Giáo viên -->
+    <div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+          <form asp-action="ReviewTeacher" method="post">
+            <div class="modal-header border-bottom">
+              <div>
+                <h5 class="modal-title fw-bold"><i class="bi bi-star-fill text-warning me-2"></i>Đánh giá Giáo viên</h5>
+                <div class="small text-secondary" id="rev-subtitle"></div>
+              </div>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+              <input type="hidden" name="teacherCode" id="rev-teacherCode" />
+              <input type="hidden" name="courseCode" id="rev-courseCode" />
+              <input type="hidden" name="className" id="rev-className" />
+              <div class="mb-3">
+                <label class="form-label fw-semibold" for="rev-rating">Đánh giá chung (1–5 sao)</label>
+                <select class="form-select" name="rating" id="rev-rating">
+                    <option value="5">★★★★★ — Xuất sắc (5/5)</option>
+                    <option value="4">★★★★☆ — Tốt (4/5)</option>
+                    <option value="3">★★★☆☆ — Khá (3/5)</option>
+                    <option value="2">★★☆☆☆ — Trung bình (2/5)</option>
+                    <option value="1">★☆☆☆☆ — Cần cải thiện (1/5)</option>
+                </select>
+              </div>
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label class="form-label small fw-semibold" for="rev-quality">Chất lượng giảng dạy</label>
+                  <select class="form-select form-select-sm" name="teachingQuality" id="rev-quality">
+                    <option value="5">5 / 5</option><option value="4">4 / 5</option><option value="3">3 / 5</option><option value="2">2 / 5</option><option value="1">1 / 5</option>
+                  </select>
+                </div>
+                <div class="col-6">
+                  <label class="form-label small fw-semibold" for="rev-support">Mức độ hỗ trợ SV</label>
+                  <select class="form-select form-select-sm" name="supportiveness" id="rev-support">
+                    <option value="5">5 / 5</option><option value="4">4 / 5</option><option value="3">3 / 5</option><option value="2">2 / 5</option><option value="1">1 / 5</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="form-label fw-semibold" for="rev-comment">Nhận xét về lớp học &amp; giảng viên</label>
+                <textarea class="form-control" name="comment" id="rev-comment" rows="3" placeholder="Chia sẻ cảm nhận về cách truyền đạt, bài giảng, hỗ trợ đồ án..."></textarea>
+              </div>
+            </div>
+            <div class="modal-footer border-top">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button>
+              <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i>Gửi đánh giá</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+    function openReviewModal(teacherCode, teacherName, courseCode, className, rating, quality, support, comment) {
+        document.getElementById('rev-teacherCode').value = teacherCode;
+        document.getElementById('rev-courseCode').value = courseCode;
+        document.getElementById('rev-className').value = className;
+        document.getElementById('rev-subtitle').textContent = teacherName + ' · Lớp ' + className + ' (' + courseCode + ')';
+        document.getElementById('rev-rating').value = rating || 5;
+        document.getElementById('rev-quality').value = quality || 5;
+        document.getElementById('rev-support').value = support || 5;
+        document.getElementById('rev-comment').value = comment || '';
+    }
+    </script>
+}

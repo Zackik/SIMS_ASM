@@ -1,0 +1,156 @@
+@model List<Notification>
+@{
+    ViewData["Title"] = "Thông báo";
+    var userKey = ViewBag.UserKey as string ?? "";
+    var allStudents = ViewBag.Students as List<Student> ?? new();
+    var allTeachers = ViewBag.Teachers as List<Teacher> ?? new();
+    string CategoryBadge(string cat) => cat switch
+    {
+        "Schedule" => "text-bg-primary",
+        "Grade" => "text-bg-success",
+        "Enrollment" => "text-bg-info",
+        "Tuition" => "text-bg-warning",
+        "Review" => "text-bg-dark",
+        _ => "text-bg-secondary"
+    };
+}
+<div class="page-header">
+    <div>
+        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2"><i class="bi bi-bell-fill me-1"></i>Notification Center</span>
+        <h1 class="h2 fw-bold mb-1">Thông báo hệ thống</h1>
+        <p class="text-secondary mb-0">Cập nhật cụ thể về lịch học, kết quả học tập, học phí và đánh giá lớp học.</p>
+    </div>
+    @if (Model.Any(n => !n.IsReadBy(userKey)))
+    {
+        <form asp-action="MarkAllRead" method="post">
+            <button class="btn btn-outline-primary" type="submit"><i class="bi bi-check2-all me-1"></i>Đánh dấu đã đọc tất cả</button>
+        </form>
+    }
+</div>
+
+<div class="row g-4">
+    @if (User.IsInRole("Administrator"))
+    {
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h5 fw-bold mb-0"><i class="bi bi-megaphone text-primary me-2"></i>Gửi thông báo mới</h2>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="title">Tiêu đề <span class="text-danger">*</span></label>
+                            <input class="form-control" id="title" name="title" placeholder="Ví dụ: Lịch thi bảo vệ đồ án" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="message">Nội dung chi tiết <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="message" name="message" rows="3" placeholder="Nhập nội dung thông báo cụ thể..." required></textarea>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label fw-semibold" for="category">Loại</label>
+                                <select class="form-select" id="category" name="category">
+                                    <option value="System">System</option>
+                                    <option value="Schedule">Schedule</option>
+                                    <option value="Grade">Grade</option>
+                                    <option value="Tuition">Tuition</option>
+                                    <option value="Enrollment">Enrollment</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-semibold" for="targetRole">Đối tượng</label>
+                                <select class="form-select" id="targetRole" name="targetRole">
+                                    <option value="All">Tất cả</option>
+                                    <option value="Student">Sinh viên</option>
+                                    <option value="Teacher">Giảng viên</option>
+                                    <option value="Administrator">Admin</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="targetCode">Mã SV / Mã GV cụ thể (tuỳ chọn)</label>
+                            <input class="form-control" id="targetCode" name="targetCode" list="target-code-list" placeholder="Để trống nếu gửi toàn bộ nhóm" />
+                            <datalist id="target-code-list">
+                                @foreach (var s in allStudents) { <option value="@s.StudentNumber">@s.FullName (@s.StudentNumber)</option> }
+                                @foreach (var t in allTeachers) { <option value="@t.TeacherCode">@t.FullName (@t.TeacherCode)</option> }
+                            </datalist>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="linkUrl">Đường dẫn liên kết (tuỳ chọn)</label>
+                            <input class="form-control" id="linkUrl" name="linkUrl" placeholder="Ví dụ: /Portal/Schedule" />
+                        </div>
+                        <button class="btn btn-primary w-100" type="submit"><i class="bi bi-send me-1"></i>Phát hành thông báo</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="@(User.IsInRole("Administrator") ? "col-lg-8" : "col-12")">
+        <div class="card">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-inbox text-primary me-2"></i>Danh sách thông báo (@Model.Count)</h2>
+            </div>
+            @if (Model.Count == 0)
+            {
+                <div class="card-body text-center py-5 text-secondary">
+                    <i class="bi bi-bell-slash fs-1 opacity-50 d-block mb-2"></i>
+                    Chưa có thông báo nào dành cho bạn.
+                </div>
+            }
+            else
+            {
+                <div class="list-group list-group-flush">
+                @foreach (var n in Model)
+                {
+                    var isRead = n.IsReadBy(userKey);
+                    <div class="list-group-item p-4 @(isRead ? "" : "bg-warning-subtle bg-opacity-50")">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <span class="badge @CategoryBadge(n.Category)">@n.Category</span>
+                                @if (!isRead) { <span class="badge bg-danger">Mới</span> }
+                                <h3 class="h6 fw-bold mb-0">@n.Title</h3>
+                            </div>
+                            <span class="small text-secondary"><i class="bi bi-clock me-1"></i>@n.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+                        <p class="mb-2 text-dark">@n.Message</p>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small text-secondary">
+                            <div>
+                                <span>Nguồn: <strong>@n.CreatedBy</strong></span>
+                                @if (User.IsInRole("Administrator"))
+                                {
+                                    <span class="ms-2">· Đối tượng: <strong>@n.TargetRole</strong>@(string.IsNullOrWhiteSpace(n.TargetCode) ? "" : $" ({n.TargetCode})")</span>
+                                }
+                            </div>
+                            <div class="d-flex gap-2">
+                                @if (!string.IsNullOrWhiteSpace(n.LinkUrl))
+                                {
+                                    <form asp-action="MarkRead" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@n.Id" />
+                                        <input type="hidden" name="redirectUrl" value="@n.LinkUrl" />
+                                        <button class="btn btn-sm btn-outline-primary" type="submit">Mở chi tiết →</button>
+                                    </form>
+                                }
+                                else if (!isRead)
+                                {
+                                    <form asp-action="MarkRead" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@n.Id" />
+                                        <button class="btn btn-sm btn-outline-secondary" type="submit">Đã đọc</button>
+                                    </form>
+                                }
+                                @if (User.IsInRole("Administrator"))
+                                {
+                                    <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Xoá thông báo này?')">
+                                        <input type="hidden" name="id" value="@n.Id" />
+                                        <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+                </div>
+            }
+        </div>
+    </div>
+</div>

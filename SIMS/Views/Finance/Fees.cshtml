@@ -1,0 +1,74 @@
+@model List<SIMS.Models.CourseFee>
+@{
+    var course = ViewBag.Course as SIMS.Models.Course;
+    ViewData["Title"] = $"Học phí – {course?.Code}";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1 small">
+                <li class="breadcrumb-item"><a asp-action="Overview">Tài chính</a></li>
+                <li class="breadcrumb-item"><a asp-action="CourseCashFlow" asp-route-courseCode="@course?.Code">@course?.Code</a></li>
+                <li class="breadcrumb-item active">Học phí</li>
+            </ol>
+        </nav>
+        <h4 class="mb-0 fw-bold"><i class="bi bi-currency-dollar me-2 text-primary"></i>Quản lý học phí – @course?.Code @course?.Name</h4>
+    </div>
+    <a asp-action="CreateFee" asp-route-courseCode="@course?.Code" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-circle me-1"></i>Thêm khoản học phí
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info d-flex gap-2 align-items-center">
+        <i class="bi bi-info-circle-fill"></i>
+        <span>Chưa có khoản học phí nào.</span>
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nhãn</th>
+                        <th>Mô tả</th>
+                        <th class="text-end">Số tiền</th>
+                        <th>Hạn nộp</th>
+                        <th>Trạng thái</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var fee in Model.OrderByDescending(f => f.CreatedAt))
+                    {
+                        <tr>
+                            <td class="fw-semibold">@fee.Label</td>
+                            <td class="text-muted small">@fee.Description</td>
+                            <td class="text-end fw-semibold">@fee.Amount.ToString("N0") ₫</td>
+                            <td>@fee.DueDate.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                @if (fee.IsActive) { <span class="badge bg-success">Hoạt động</span> }
+                                else { <span class="badge bg-secondary">Vô hiệu</span> }
+                            </td>
+                            <td class="d-flex gap-1">
+                                <a asp-action="EditFee" asp-route-id="@fee.Id" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form asp-action="DeleteFee" method="post" onsubmit="return confirm('Xoá khoản học phí này?')">
+                                    <input type="hidden" name="id" value="@fee.Id" />
+                                    <input type="hidden" name="courseCode" value="@course?.Code" />
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

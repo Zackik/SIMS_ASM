@@ -1,0 +1,4 @@
+Id,TeacherCode,FullName,Email,Department,IsActive
+f335ef4b1a2142d6ad546612966e4971,GV001,Demo Teacher,teacher@btec.local,Computing,True
+5ac35780e58346e0ae1394a6edd153b9,GV004,Nguyen Khanh Duy,buithanh3786900@gmail.com,Computing,True
+c1c0e105798244a4984460a35a6ccea6,GV006,Thanh Bui Ngoc,buithanh@gmail.com,Computing,True

@@ -1,0 +1,168 @@
+@model ScheduleBoardViewModel
+@{
+    ViewData["Title"] = "Timetable & Schedule Activity";
+}
+<div class="page-header">
+    <div>
+        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2"><i class="bi bi-calendar-week me-1"></i>Live Timetable</span>
+        <h1 class="h2 fw-bold mb-1">Schedule Activity Board</h1>
+        <p class="text-secondary mb-0">Live classes, assigned teachers, sessions, rooms, and participating students.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (User.IsInRole("Administrator")) { <a class="btn btn-primary" asp-action="Index"><i class="bi bi-sliders me-1"></i>Arrange Schedules (Admin)</a> }
+        @if (User.IsInRole("Teacher")) { <a class="btn btn-primary" asp-action="Teaching"><i class="bi bi-person-video3 me-1"></i>My Teaching Schedule</a> }
+        @if (User.IsInRole("Student")) { <a class="btn btn-primary" asp-controller="Portal" asp-action="Schedule"><i class="bi bi-calendar-check me-1"></i>My Schedule</a> }
+    </div>
+</div>
+
+<div class="card mb-4"><div class="card-body py-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Teacher</label>
+            <select class="form-select form-select-sm" name="teacherCode">
+                <option value="">All teachers</option>
+                @foreach (var t in Model.Teachers)
+                {
+                    <option value="@t.TeacherCode" selected="@(Model.TeacherCode?.Equals(t.TeacherCode, StringComparison.OrdinalIgnoreCase) == true)">@t.FullName (@t.TeacherCode)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Student</label>
+            <select class="form-select form-select-sm" name="studentNumber">
+                <option value="">All students</option>
+                @foreach (var s in Model.Students)
+                {
+                    <option value="@s.StudentNumber" selected="@(Model.StudentNumber?.Equals(s.StudentNumber, StringComparison.OrdinalIgnoreCase) == true)">@s.FullName (@s.StudentNumber)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Course</label>
+            <select class="form-select form-select-sm" name="courseCode">
+                <option value="">All courses</option>
+                @foreach (var c in Model.Courses)
+                {
+                    <option value="@c.Code" selected="@(Model.CourseCode?.Equals(c.Code, StringComparison.OrdinalIgnoreCase) == true)">@c.Code</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Session</label>
+            <select class="form-select form-select-sm" name="session">
+                <option value="">All sessions</option>
+                @foreach (var sess in ClassSchedule.SessionOptions)
+                {
+                    <option value="@sess" selected="@(Model.Session?.Equals(sess, StringComparison.OrdinalIgnoreCase) == true)">@sess</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button class="btn btn-primary btn-sm flex-fill" type="submit"><i class="bi bi-funnel me-1"></i>Filter</button>
+            <a class="btn btn-outline-secondary btn-sm" asp-action="Board">Reset</a>
+        </div>
+    </form>
+</div></div>
+
+<div class="card mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h5 fw-bold mb-0"><i class="bi bi-grid-3x3-gap text-primary me-2"></i>Weekly Timetable Matrix</h2>
+        <span class="small text-secondary">Showing @Model.Items.Count scheduled session(s)</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-bordered align-top mb-0">
+            <thead>
+                <tr>
+                    <th style="min-width:165px;">Session / Day</th>
+                    @foreach (var day in ClassSchedule.DaysOrder)
+                    {
+                        <th style="min-width:170px;">@day</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var sess in ClassSchedule.SessionOptions)
+            {
+                <tr>
+                    <td class="fw-semibold small bg-light">@sess</td>
+                    @foreach (var day in ClassSchedule.DaysOrder)
+                    {
+                        var slotItems = Model.Items.Where(i =>
+                            i.Schedule.DayOfWeek.Equals(day, StringComparison.OrdinalIgnoreCase) &&
+                            i.Schedule.Session.Equals(sess, StringComparison.OrdinalIgnoreCase)).ToList();
+                        <td class="p-2">
+                            @if (slotItems.Count == 0)
+                            {
+                                <span class="text-muted small">—</span>
+                            }
+                            else
+                            {
+                                <div class="d-flex flex-column gap-2">
+                                @foreach (var item in slotItems)
+                                {
+                                    <div class="p-2 rounded-3 border bg-white shadow-sm">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span class="unit-pill">@item.Schedule.CourseCode</span>
+                                            <span class="badge text-bg-dark">@item.Schedule.ClassName</span>
+                                        </div>
+                                        <div class="fw-semibold small">@item.CourseName</div>
+                                        <div class="small text-secondary mt-1"><i class="bi bi-person-workspace me-1 text-primary"></i>@item.Schedule.TeacherName</div>
+                                        @if (!string.IsNullOrWhiteSpace(item.Schedule.Room))
+                                        {
+                                            <div class="small text-secondary"><i class="bi bi-geo-alt me-1 text-primary"></i>@item.Schedule.Room</div>
+                                        }
+                                        <div class="small text-primary fw-semibold mt-1"><i class="bi bi-people me-1"></i>@item.Students.Count student(s)</div>
+                                    </div>
+                                }
+                                </div>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white py-3">
+        <h2 class="h5 fw-bold mb-0"><i class="bi bi-list-task text-primary me-2"></i>Detailed Class &amp; Student Activity</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Day &amp; Session</th><th>Class</th><th>Course</th><th>Teacher</th><th>Room</th><th>Students Attending</th></tr></thead>
+            <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td><div class="fw-semibold">@item.Schedule.DayOfWeek</div><div class="small text-secondary">@item.Schedule.Session</div></td>
+                    <td><span class="badge text-bg-dark">@item.Schedule.ClassName</span></td>
+                    <td><span class="unit-pill">@item.Schedule.CourseCode</span><div class="small text-secondary mt-1">@item.CourseName</div></td>
+                    <td><div class="fw-semibold">@item.Schedule.TeacherName</div><div class="small text-secondary">@item.Schedule.TeacherCode</div></td>
+                    <td>@(string.IsNullOrWhiteSpace(item.Schedule.Room) ? "TBA" : item.Schedule.Room)</td>
+                    <td>
+                        @if (item.Students.Count == 0)
+                        {
+                            <span class="text-secondary small">No students assigned yet</span>
+                        }
+                        else
+                        {
+                            <div class="d-flex flex-wrap gap-1">
+                            @foreach (var st in item.Students)
+                            {
+                                <span class="badge text-bg-light border text-dark">@st.FullName (@st.StudentNumber)</span>
+                            }
+                            </div>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (Model.Items.Count == 0)
+            {
+                <tr><td colspan="6" class="text-center text-secondary py-5">No scheduled classes match the selected filters.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

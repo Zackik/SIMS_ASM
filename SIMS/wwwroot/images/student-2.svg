@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="BTEC Student Portrait 2">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#fed7aa"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="28" fill="url(#bg2)"/>
+  <circle cx="44" cy="52" r="24" fill="#ffffff" opacity="0.6"/>
+  <path d="M52 240 C52 180 84 156 120 156 C156 156 188 180 188 240 Z" fill="#1e3a8a"/>
+  <path d="M98 160 L120 198 L142 160 Z" fill="#f97316"/>
+  <circle cx="120" cy="106" r="36" fill="#f7d5ba"/>
+  <path d="M84 98 C84 65 156 65 156 98 C144 82 96 82 84 98 Z" fill="#0f172a"/>
+  <rect x="96" y="100" width="18" height="12" rx="4" fill="none" stroke="#334155" stroke-width="2.5"/>
+  <rect x="126" y="100" width="18" height="12" rx="4" fill="none" stroke="#334155" stroke-width="2.5"/>
+  <line x1="114" y1="106" x2="126" y2="106" stroke="#334155" stroke-width="2.5"/>
+  <circle cx="105" cy="106" r="3.2" fill="#0f172a"/>
+  <circle cx="135" cy="106" r="3.2" fill="#0f172a"/>
+  <path d="M108 123 Q120 132 132 123" fill="none" stroke="#9a3412" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

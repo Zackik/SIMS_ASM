@@ -1,0 +1,42 @@
+@model Course
+@{
+    var allTeachers = ViewBag.Teachers as List<Teacher> ?? new();
+}
+<div class="card"><div class="card-body p-4"><div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+<form method="post"><input asp-for="Id" type="hidden" />
+<div class="mb-3"><label asp-for="Code" class="form-label fw-semibold">Mã môn học (Course code)</label><input asp-for="Code" class="form-control" required /></div>
+<div class="mb-3"><label asp-for="Name" class="form-label fw-semibold">Tên môn học</label><input asp-for="Name" class="form-control" required /></div>
+<div class="mb-3">
+    <label asp-for="TeacherName" class="form-label fw-semibold">Giáo viên đảm nhiệm</label>
+    <select asp-for="TeacherName" class="form-select" id="teacherSelect" onchange="syncTeacherCode(this)">
+        <option value="" data-code="">-- Chọn giáo viên --</option>
+        @foreach (var t in allTeachers)
+        {
+            <option value="@t.FullName" data-code="@t.TeacherCode">@t.FullName (@t.TeacherCode · @t.Department)</option>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.TeacherName) && !allTeachers.Any(t => t.FullName.Equals(Model.TeacherName, StringComparison.OrdinalIgnoreCase)))
+        {
+            <option value="@Model.TeacherName" data-code="@Model.TeacherCode">@Model.TeacherName</option>
+        }
+    </select>
+</div>
+<input asp-for="TeacherCode" type="hidden" id="teacherCodeInput" />
+<div class="mb-3">
+    <label asp-for="Description" class="form-label fw-semibold">Mô tả môn học</label>
+    <textarea asp-for="Description" class="form-control" rows="3" placeholder="Nội dung chính, kỹ năng đạt được..."></textarea>
+</div>
+<div class="mb-3">
+    <label asp-for="Credits" class="form-label fw-semibold">Số tín chỉ</label>
+    <input asp-for="Credits" class="form-control" type="number" min="1" max="10" style="max-width:100px" />
+</div>
+<div class="d-flex gap-2"><button class="btn btn-primary">Lưu môn học</button><a class="btn btn-outline-secondary" asp-action="Index">Huỷ</a></div></form></div></div>
+
+<script>
+function syncTeacherCode(sel) {
+    if (!sel || sel.selectedIndex < 0) return;
+    var opt = sel.options[sel.selectedIndex];
+    var input = document.getElementById('teacherCodeInput');
+    if (input) input.value = (opt && opt.dataset && opt.dataset.code) ? opt.dataset.code : '';
+}
+(function(){ syncTeacherCode(document.getElementById('teacherSelect')); })();
+</script>

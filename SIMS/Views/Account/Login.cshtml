@@ -1,0 +1,83 @@
+@{ ViewData["Title"] = "Sign in"; }
+<div class="row justify-content-center py-2">
+<div class="col-xl-10">
+<div class="auth-shell row g-0">
+    <div class="col-lg-5 auth-aside d-none d-lg-flex">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-4">
+                <span class="btec-brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+                <span class="fs-5 fw-bold">BTEC Portal</span>
+            </div>
+            <h2 class="h3 fw-bold mb-3">Empowering your BTEC academic journey.</h2>
+            <p class="text-white-50 mb-4">Access your enrolled units, choose new courses, and track assessment grades from any device.</p>
+            <div class="d-flex flex-column gap-3 small">
+                <div class="d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill text-info"></i><span>Sign in with your student email</span></div>
+                <div class="d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill text-info"></i><span>Select and manage BTEC courses</span></div>
+                <div class="d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill text-info"></i><span>View Distinction / Merit / Pass transcripts</span></div>
+            </div>
+        </div>
+        <div class="small text-white-50 pt-4 border-top border-white border-opacity-10">BTEC · Student Information Management System</div>
+    </div>
+    <div class="col-lg-7 p-4 p-md-5">
+        <h1 class="h3 fw-bold mb-1">Welcome back</h1>
+        <p class="text-secondary mb-4">Sign in to your BTEC account using your email or username.</p>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <form method="post">
+            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="username">Email or Username</label>
+                <div class="input-group input-group-lg">
+                    <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                    <input class="form-control" id="username" name="username" autocomplete="username" placeholder="e.g. student@example.com" required />
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label fw-semibold" for="password">Password</label>
+                <div class="input-group input-group-lg">
+                    <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                    <input class="form-control" type="password" id="password" name="password" autocomplete="current-password" placeholder="Enter password" required />
+                </div>
+            </div>
+            <button class="btn btn-primary btn-lg w-100" type="submit"><i class="bi bi-box-arrow-in-right me-2"></i>Sign in</button>
+        </form>
+        <div class="text-center small text-secondary mt-3">
+            Sinh viên mới? <a asp-action="Register" class="fw-semibold text-decoration-none">Đăng ký tài khoản ngay →</a>
+        </div>
+        <hr class="my-4" />
+        <div class="small text-secondary fw-semibold mb-2">Quick-fill demo accounts:</div>
+        <div class="row g-2 small">
+            <div class="col-sm-6">
+                <div class="demo-chip" onclick="fillDemo('student@example.com','Student123!')">
+                    <div class="fw-bold text-primary"><i class="bi bi-mortarboard me-1"></i>Student (Demo)</div>
+                    <div class="text-secondary"><code>student@example.com</code></div>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="demo-chip" onclick="fillDemo('alex@example.com','Student123!')">
+                    <div class="fw-bold text-primary"><i class="bi bi-mortarboard me-1"></i>Student (Alex)</div>
+                    <div class="text-secondary"><code>alex@example.com</code></div>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="demo-chip" onclick="fillDemo('teacher','Teacher123!')">
+                    <div class="fw-bold text-dark"><i class="bi bi-person-workspace me-1"></i>Teacher</div>
+                    <div class="text-secondary"><code>teacher</code> / <code>Teacher123!</code></div>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="demo-chip" onclick="fillDemo('admin','Admin123!')">
+                    <div class="fw-bold text-dark"><i class="bi bi-shield-lock me-1"></i>Administrator</div>
+                    <div class="text-secondary"><code>admin</code> / <code>Admin123!</code></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</div>
+<script>
+function fillDemo(u, p) {
+    document.getElementById('username').value = u;
+    document.getElementById('password').value = p;
+}
+</script>

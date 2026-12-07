@@ -1,0 +1,126 @@
+@model CourseStudentsViewModel
+@{
+    ViewData["Title"] = $"Sinh viên — {Model.Course.Code}";
+}
+<div class="page-header">
+    <div>
+        <a asp-action="Index" class="text-decoration-none fw-semibold small d-inline-block mb-2"><i class="bi bi-arrow-left me-1"></i>Quay lại danh sách khóa học</a>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="unit-pill">@Model.Course.Code</span>
+            <h1 class="h3 fw-bold mb-0">@Model.Course.Name</h1>
+        </div>
+        <p class="text-secondary small mt-1 mb-0">
+            Giáo viên: <strong>@(string.IsNullOrWhiteSpace(Model.Course.TeacherName) ? "Chưa gán" : Model.Course.TeacherName)</strong>
+            · @Model.Course.Credits tín chỉ
+            @if (!string.IsNullOrWhiteSpace(Model.Course.Description))
+            {
+                <span> · @Model.Course.Description</span>
+            }
+        </p>
+    </div>
+    @if (User.IsInRole("Administrator"))
+    {
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@Model.Course.Id"><i class="bi bi-pencil me-1"></i>Sửa khóa học</a>
+            <a class="btn btn-outline-success btn-sm" asp-controller="Finance" asp-action="CourseCashFlow" asp-route-courseCode="@Model.Course.Code"><i class="bi bi-cash-stack me-1"></i>Học phí &amp; Dòng tiền</a>
+        </div>
+    }
+</div>
+
+<div class="row g-4">
+    @if (User.IsInRole("Administrator"))
+    {
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h5 fw-bold mb-0"><i class="bi bi-person-plus-fill text-primary me-2"></i>Thêm sinh viên vào khóa học</h2>
+                </div>
+                <div class="card-body p-4">
+                    @if (Model.AvailableStudents.Count == 0)
+                    {
+                        <div class="text-secondary small py-3">
+                            <i class="bi bi-check-circle text-success me-1"></i>Tất cả sinh viên đang hoạt động đã có trong khóa học này.
+                        </div>
+                    }
+                    else
+                    {
+                        <form asp-action="AddStudents" asp-route-id="@Model.Course.Id" method="post">
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label class="form-label fw-semibold mb-0">Chọn sinh viên (@Model.AvailableStudents.Count)</label>
+                                    <div class="d-flex gap-1">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary py-0" onclick="document.querySelectorAll('.add-stu-chk').forEach(x=>x.checked=true)">Chọn tất cả</button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary py-0" onclick="document.querySelectorAll('.add-stu-chk').forEach(x=>x.checked=false)">Bỏ chọn</button>
+                                    </div>
+                                </div>
+                                <div class="border rounded-3 p-2 bg-light" style="max-height:320px;overflow:auto;">
+                                    @foreach (var s in Model.AvailableStudents)
+                                    {
+                                        <div class="form-check bg-white border rounded-2 p-2 ps-4 mb-1">
+                                            <input class="form-check-input add-stu-chk" type="checkbox" name="studentNumbers" value="@s.StudentNumber" id="add-@s.StudentNumber" />
+                                            <label class="form-check-label small w-100" style="cursor:pointer;" for="add-@s.StudentNumber">
+                                                <strong>@s.FullName</strong> <span class="text-secondary">(@s.StudentNumber)</span>
+                                                <div class="text-muted" style="font-size:.76rem;">@s.Email · @s.Course</div>
+                                            </label>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            <button class="btn btn-primary w-100" type="submit">
+                                <i class="bi bi-plus-circle me-1"></i>Thêm sinh viên đã chọn vào @Model.Course.Code
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="@(User.IsInRole("Administrator") ? "col-lg-7" : "col-12")">
+        <div class="card h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-people-fill text-primary me-2"></i>Sinh viên trong khóa học (@Model.EnrolledStudents.Count)</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mã SV</th>
+                            <th>Họ và tên</th>
+                            <th>Email</th>
+                            <th>Ngày tham gia</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var s in Model.EnrolledStudents)
+                    {
+                        var enrolledAt = Model.EnrolledAtMap.TryGetValue(s.StudentNumber, out var dt) ? dt : DateTime.UtcNow;
+                        <tr>
+                            <td><span class="unit-pill">@s.StudentNumber</span></td>
+                            <td class="fw-semibold">@s.FullName</td>
+                            <td class="text-secondary small">@s.Email</td>
+                            <td class="text-secondary small">@enrolledAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-secondary" asp-controller="Students" asp-action="Details" asp-route-id="@s.Id">Hồ sơ</a>
+                                <a class="btn btn-sm btn-outline-primary" asp-controller="Marks" asp-action="Create" asp-route-studentNumber="@s.StudentNumber" asp-route-courseCode="@Model.Course.Code">+ Điểm</a>
+                                @if (User.IsInRole("Administrator"))
+                                {
+                                    <form class="d-inline" asp-action="RemoveStudent" asp-route-id="@Model.Course.Id" method="post" onsubmit="return confirm('Xoá @s.FullName khỏi khóa học @Model.Course.Code?')">
+                                        <input type="hidden" name="studentNumber" value="@s.StudentNumber" />
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Xoá</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.EnrolledStudents.Count == 0)
+                    {
+                        <tr><td colspan="5" class="text-center text-secondary py-5">Chưa có sinh viên nào trong khóa học này.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

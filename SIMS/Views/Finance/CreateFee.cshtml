@@ -1,0 +1,69 @@
+@model SIMS.Models.CourseFee
+@{
+    var course = ViewBag.Course as SIMS.Models.Course;
+    var isEdit = !string.IsNullOrEmpty(Model.Id);
+    ViewData["Title"] = isEdit ? "Sửa học phí" : "Thêm học phí";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1 small">
+                <li class="breadcrumb-item"><a asp-action="Overview">Tài chính</a></li>
+                <li class="breadcrumb-item"><a asp-action="CourseCashFlow" asp-route-courseCode="@course?.Code">@course?.Code</a></li>
+                <li class="breadcrumb-item"><a asp-action="Fees" asp-route-courseCode="@course?.Code">Học phí</a></li>
+                <li class="breadcrumb-item active">@(isEdit ? "Sửa" : "Thêm")</li>
+            </ol>
+        </nav>
+        <h4 class="mb-0 fw-bold">
+            <i class="bi bi-currency-dollar me-2 text-primary"></i>
+            @(isEdit ? "Sửa khoản học phí" : "Thêm khoản học phí") – @course?.Code @course?.Name
+        </h4>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm p-4">
+            <form asp-action="@(isEdit ? "EditFee" : "CreateFee")" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="CourseCode" />
+                <input type="hidden" asp-for="CreatedAt" />
+
+                <div class="mb-3">
+                    <label asp-for="Label" class="form-label fw-semibold">Nhãn khoản phí <span class="text-danger">*</span></label>
+                    <input asp-for="Label" class="form-control" placeholder="Ví dụ: Học phí HK1 2026" />
+                    <span asp-validation-for="Label" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-semibold">Mô tả</label>
+                    <textarea asp-for="Description" class="form-control" rows="2" placeholder="Mô tả chi tiết..."></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Amount" class="form-label fw-semibold">Số tiền (₫) <span class="text-danger">*</span></label>
+                    <input asp-for="Amount" class="form-control" type="number" min="0" step="1000" placeholder="3500000" />
+                    <span asp-validation-for="Amount" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DueDate" class="form-label fw-semibold">Hạn nộp</label>
+                    <input asp-for="DueDate" class="form-control" type="date" />
+                </div>
+
+                <div class="mb-4 form-check">
+                    <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                    <label asp-for="IsActive" class="form-check-label">Đang hoạt động</label>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i>Lưu</button>
+                    <a asp-action="Fees" asp-route-courseCode="@Model.CourseCode" class="btn btn-outline-secondary">Huỷ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

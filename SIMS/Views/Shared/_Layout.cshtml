@@ -1,0 +1,203 @@
+@inject SIMS.Services.INotificationService NotificationSvc
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string ActiveClass(string controller, string? action = null) =>
+        currentController.Equals(controller, StringComparison.OrdinalIgnoreCase) &&
+        (action is null || currentAction.Equals(action, StringComparison.OrdinalIgnoreCase))
+            ? "active" : "";
+    var displayName = User.Identity?.Name ?? "User";
+    var initials = string.Concat(displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
+    if (string.IsNullOrEmpty(initials)) initials = "U";
+    var roleName = User.Claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
+
+    int unreadCount = 0;
+    List<Notification> recentNotes = new();
+    string userKey = "";
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        var stu = User.FindFirst("student_number")?.Value;
+        var tch = User.FindFirst("teacher_code")?.Value;
+        var uname = User.FindFirst("username")?.Value;
+        userKey = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? uname ?? displayName;
+        var allUserNotes = User.IsInRole("Administrator")
+            ? await NotificationSvc.GetAllAsync()
+            : await NotificationSvc.GetForUserAsync(roleName, stu, tch, uname);
+        unreadCount = allUserNotes.Count(n => !n.IsReadBy(userKey));
+        recentNotes = allUserNotes.Take(5).ToList();
+    }
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - BTEC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body>
+<nav class="navbar navbar-expand-xl navbar-dark btec-navbar d-print-none">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold flex-shrink-0" asp-controller="Home" asp-action="Index">
+      <span class="btec-brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+      <span class="d-flex flex-column lh-1">
+        <span style="letter-spacing:.03em;">BTEC</span>
+        <small class="fw-normal text-white-50" style="font-size:.66rem;">Academic Portal</small>
+      </span>
+    </a>
+    <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto ms-xl-3 gap-1 my-2 my-xl-0 align-items-xl-center">
+        <li class="nav-item"><a class="nav-link @ActiveClass("Home")" asp-controller="Home" asp-action="Index"><i class="bi bi-grid-1x2"></i><span>@(User.Identity?.IsAuthenticated == true ? "Dashboard" : "Trang chủ")</span></a></li>
+        @if (User.Identity?.IsAuthenticated == true) {
+          @if (User.IsInRole("Administrator")) {
+            <li class="nav-item"><a class="nav-link @ActiveClass("Schedules", "Board")" asp-controller="Schedules" asp-action="Board"><i class="bi bi-calendar-week"></i><span>Timetable</span></a></li>
+            <li class="nav-item"><a class="nav-link @ActiveClass("Students")" asp-controller="Students" asp-action="Index"><i class="bi bi-people"></i><span>Students</span></a></li>
+            <li class="nav-item"><a class="nav-link @ActiveClass("Teachers")" asp-controller="Teachers" asp-action="Index"><i class="bi bi-person-workspace"></i><span>Teachers</span></a></li>
+            <li class="nav-item"><a class="nav-link @ActiveClass("Courses")" asp-controller="Courses" asp-action="Index"><i class="bi bi-journal-bookmark"></i><span>Courses</span></a></li>
+            <li class="nav-item"><a class="nav-link @ActiveClass("Schedules", "Index")" asp-controller="Schedules" asp-action="Index"><i class="bi bi-calendar-plus"></i><span>Schedules</span></a></li>
+            <li class="nav-item"><a class="nav-link @ActiveClass("Marks")" asp-controller="Marks" asp-action="Index"><i class="bi bi-award"></i><span>Grades</span></a></li>
+            <li class="nav-item"><a class="nav-link @ActiveClass("Finance")" asp-controller="Finance" asp-action="Overview"><i class="bi bi-cash-stack"></i><span>Tài chính</span></a></li>
+          }
+          @if (User.IsInRole("Teacher")) {
+            <li class="nav-item"><a class="nav-link @ActiveClass("Schedules", "Teaching")" asp-controller="Schedules" asp-action="Teaching"><i class="bi bi-person-video3"></i><span>My Schedule</span></a></li>
+            <li class="nav-item"><a class="nav-link @ActiveClass("Students")" asp-controller="Students" asp-action="Index"><i class="bi bi-people"></i><span>Students</span></a></li>
+            <li class="nav-item"><a class="nav-link @ActiveClass("Courses")" asp-controller="Courses" asp-action="Index"><i class="bi bi-journal-bookmark"></i><span>Courses</span></a></li>
+            <li class="nav-item"><a class="nav-link @ActiveClass("Marks")" asp-controller="Marks" asp-action="Index"><i class="bi bi-award"></i><span>Grades</span></a></li>
+          }
+          @if (User.IsInRole("Student")) {
+            <li class="nav-item"><a class="nav-link @ActiveClass("Portal", "Schedule")" asp-controller="Portal" asp-action="Schedule"><i class="bi bi-calendar-check"></i><span>My Schedule</span></a></li>
+            <li class="nav-item"><a class="nav-link @ActiveClass("Portal", "Courses")" asp-controller="Portal" asp-action="Courses"><i class="bi bi-journal-check"></i><span>My Courses</span></a></li>
+            <li class="nav-item"><a class="nav-link @ActiveClass("Portal", "Transcript")" asp-controller="Portal" asp-action="Transcript"><i class="bi bi-file-earmark-bar-graph"></i><span>Transcript</span></a></li>
+            <li class="nav-item"><a class="nav-link @ActiveClass("Finance", "MyTuition")" asp-controller="Finance" asp-action="MyTuition"><i class="bi bi-wallet2"></i><span>Học phí</span></a></li>
+            <li class="nav-item"><a class="nav-link @ActiveClass("Courses")" asp-controller="Courses" asp-action="Index"><i class="bi bi-collection"></i><span>Catalogue</span></a></li>
+          }
+        }
+      </ul>
+      <div class="d-flex align-items-center gap-2 flex-shrink-0 pb-2 pb-xl-0">
+      @if (User.Identity?.IsAuthenticated == true) {
+        <div class="dropdown">
+          <button class="btn btn-sm position-relative text-white border border-white border-opacity-25 rounded-pill px-2 py-1" style="background:rgba(255,255,255,.14);" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thông báo">
+            <i class="bi bi-bell-fill"></i>
+            @if (unreadCount > 0)
+            {
+              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:.62rem;">@unreadCount</span>
+            }
+          </button>
+          <div class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-0" style="width:330px;max-width:90vw;">
+            <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center bg-light">
+              <span class="fw-bold small text-dark"><i class="bi bi-bell text-primary me-1"></i>Thông báo (@unreadCount mới)</span>
+              <a class="small text-decoration-none fw-semibold" asp-controller="Notifications" asp-action="Index">Xem tất cả</a>
+            </div>
+            <div style="max-height:280px;overflow-y:auto;">
+              @if (recentNotes.Count == 0)
+              {
+                <div class="p-3 text-center text-secondary small">Chưa có thông báo nào.</div>
+              }
+              else
+              {
+                @foreach (var n in recentNotes)
+                {
+                  var isRead = n.IsReadBy(userKey);
+                  <a class="dropdown-item py-2 px-3 border-bottom text-wrap @(isRead ? "" : "bg-warning-subtle")" asp-controller="Notifications" asp-action="Index">
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                      <span class="fw-semibold small text-dark">@n.Title</span>
+                      @if (!isRead) { <span class="badge bg-danger rounded-pill" style="font-size:.6rem;">Mới</span> }
+                    </div>
+                    <div class="small text-secondary text-truncate">@n.Message</div>
+                    <div class="text-muted" style="font-size:.7rem;">@n.CreatedAt.ToLocalTime().ToString("dd/MM HH:mm")</div>
+                  </a>
+                }
+              }
+            </div>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="btn user-pill dropdown-toggle text-white" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="avatar-circle">@initials</span>
+            <span class="user-pill-name small fw-semibold">@displayName</span>
+            <span class="badge rounded-pill text-bg-light text-primary d-none d-sm-inline" style="font-size:.66rem;">@roleName</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+            <li class="px-3 py-2 border-bottom">
+              <div class="fw-bold small text-dark">@displayName</div>
+              <div class="text-secondary" style="font-size:.75rem;">@roleName</div>
+            </li>
+            <li><a class="dropdown-item py-2" asp-controller="Notifications" asp-action="Index"><i class="bi bi-bell me-2 text-primary"></i>Thông báo (@unreadCount chưa đọc)</a></li>
+            <li><a class="dropdown-item py-2" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-key me-2 text-primary"></i>Change password</a></li>
+            <li><hr class="dropdown-divider my-1"></li>
+            <li>
+              <form asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="dropdown-item py-2 text-danger fw-semibold"><i class="bi bi-box-arrow-right me-2"></i>Sign out</button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      } else {
+        <a class="btn btn-outline-light btn-sm fw-semibold px-3 text-nowrap" asp-controller="Account" asp-action="Register"><i class="bi bi-person-plus me-1"></i>Đăng ký</a>
+        <a class="btn btn-light btn-sm text-primary fw-semibold px-3 text-nowrap" asp-controller="Account" asp-action="Login"><i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập</a>
+      }
+      </div>
+    </div>
+  </div>
+</nav>
+<main class="container py-4">
+@if (TempData["Success"] is string message) {
+  <div class="alert alert-success border-0 shadow-sm alert-dismissible fade show d-flex align-items-center gap-2 d-print-none">
+    <i class="bi bi-check-circle-fill"></i>
+    <span>@message</span>
+    <button class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+}
+@if (TempData["Error"] is string err) {
+  <div class="alert alert-danger border-0 shadow-sm alert-dismissible fade show d-flex align-items-center gap-2 d-print-none">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <span>@err</span>
+    <button class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+}
+@RenderBody()
+</main>
+<footer class="btec-footer pt-5 pb-4 mt-5 d-print-none">
+  <div class="container">
+    <div class="row g-4 pb-4 border-bottom" style="border-color:#fed7aa !important;">
+      <div class="col-lg-4">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="btec-brand-mark bg-primary"><i class="bi bi-mortarboard-fill"></i></span>
+          <div>
+            <div class="fw-bold text-dark">Cao đẳng Anh Quốc BTEC FPT</div>
+            <div class="small text-secondary">Pearson BTEC International Partner</div>
+          </div>
+        </div>
+        <p class="small text-secondary mb-2">Cổng thông tin đào tạo trực tuyến chuẩn quốc tế Anh Quốc — kết nối Sinh viên, Giảng viên và Hệ thống quản lý học thuật.</p>
+        <div class="small text-secondary"><i class="bi bi-telephone-fill text-primary me-1"></i>Hotline: <strong>0981 090 513</strong> · <i class="bi bi-envelope-fill text-primary ms-2 me-1"></i><strong>btec.fpt@fe.edu.vn</strong></div>
+      </div>
+      <div class="col-sm-6 col-lg-4">
+        <div class="fw-bold small text-uppercase text-primary mb-2"><i class="bi bi-geo-alt-fill me-1"></i>Cơ sở miền Bắc &amp; miền Trung</div>
+        <ul class="list-unstyled small text-secondary mb-0 d-flex flex-column gap-2">
+          <li><strong>Cơ sở Hà Nội:</strong> Tòa nhà BTEC FPT, Phố Trịnh Văn Bô, Phường Xuân Phương, Quận Nam Từ Liêm, TP. Hà Nội.</li>
+          <li><strong>Cơ sở Đà Nẵng:</strong> Số 66 Võ Văn Tần, Phường Chính Gián, Quận Thanh Khê, TP. Đà Nẵng.</li>
+        </ul>
+      </div>
+      <div class="col-sm-6 col-lg-4">
+        <div class="fw-bold small text-uppercase text-primary mb-2"><i class="bi bi-geo-alt-fill me-1"></i>Cơ sở miền Nam &amp; Tây Nam Bộ</div>
+        <ul class="list-unstyled small text-secondary mb-0 d-flex flex-column gap-2">
+          <li><strong>Cơ sở TP. Hồ Chí Minh:</strong> Tòa nhà F, Công viên Phần mềm Quang Trung, Phường Tân Chánh Hiệp, Quận 12, TP. Hồ Chí Minh.</li>
+          <li><strong>Cơ sở Cần Thơ:</strong> Đường số 22, Khu vực 4, Phường Thường Thạnh, Quận Cái Răng, TP. Cần Thơ.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pt-3 d-flex flex-wrap justify-content-between align-items-center gap-2 text-muted small">
+      <span><i class="bi bi-mortarboard text-primary me-1"></i><strong>BTEC FPT</strong> · Student Information Management System</span>
+      <span>Giờ hỗ trợ: 07:30 – 17:30 (Thứ 2 – Thứ 7)</span>
+    </div>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

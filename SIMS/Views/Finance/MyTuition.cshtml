@@ -1,0 +1,180 @@
+@model SIMS.Models.StudentTuitionViewModel
+@{
+    ViewData["Title"] = "Học phí của tôi";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h4 class="mb-0 fw-bold"><i class="bi bi-wallet2 me-2 text-primary"></i>Học phí của tôi</h4>
+        <div class="text-muted small mt-1">@Model.Student.FullName &bull; @Model.Student.StudentNumber</div>
+    </div>
+</div>
+
+<!-- Summary cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <div class="text-muted small mb-1">Tổng học phí</div>
+            <div class="fs-5 fw-bold text-dark">@Model.TotalExpected.ToString("N0") ₫</div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <div class="text-muted small mb-1">Đã nộp</div>
+            <div class="fs-5 fw-bold text-success">@Model.TotalPaid.ToString("N0") ₫</div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <div class="text-muted small mb-1">Còn lại</div>
+            <div class="fs-5 fw-bold @(Model.TotalRemaining > 0 ? "text-danger" : "text-success")">
+                @Model.TotalRemaining.ToString("N0") ₫
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!Model.CourseItems.Any())
+{
+    <div class="alert alert-info d-flex align-items-center gap-2">
+        <i class="bi bi-info-circle-fill"></i>
+        <span>Bạn chưa đăng ký môn học nào.</span>
+    </div>
+}
+else
+{
+    foreach (var item in Model.CourseItems)
+    {
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-white py-3">
+                <div>
+                    <span class="fw-bold fs-6">@item.Course.Code – @item.Course.Name</span>
+                    @if (!string.IsNullOrWhiteSpace(item.Course.TeacherName))
+                    {
+                        <span class="text-muted small ms-2"><i class="bi bi-person-workspace me-1"></i>@item.Course.TeacherName</span>
+                    }
+                </div>
+                @if (!item.HasActiveFees)
+                {
+                    <span class="badge bg-secondary">Chưa thiết lập học phí</span>
+                }
+                else if (item.IsFullyPaid)
+                {
+                    <span class="badge bg-success">✓ Đã thanh toán đủ</span>
+                }
+                else if (item.TotalPaid > 0)
+                {
+                    <span class="badge bg-warning text-dark">Thanh toán một phần</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Chưa thanh toán</span>
+                }
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(item.Course.Description))
+            {
+                <div class="card-body border-bottom py-2 text-muted small">
+                    <i class="bi bi-info-circle me-1"></i>@item.Course.Description
+                </div>
+            }
+
+            <div class="card-body p-0">
+                @if (!item.Fees.Any())
+                {
+                    <p class="text-muted px-3 py-3 mb-0">Chưa có khoản học phí nào được thiết lập cho môn này.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Khoản học phí</th>
+                                    <th>Mô tả</th>
+                                    <th>Hạn nộp</th>
+                                    <th class="text-end">Số tiền</th>
+                                    <th class="text-end">Đã nộp</th>
+                                    <th class="text-end">Còn lại</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var fee in item.Fees.Where(f => f.IsActive))
+                                {
+                                    var paidForFee = item.Payments.Where(p => p.CourseFeeId == fee.Id).Sum(p => p.AmountPaid);
+                                    var remaining = Math.Max(0, fee.Amount - paidForFee);
+                                    var fullyPaid = paidForFee >= fee.Amount;
+                                    <tr>
+                                        <td class="fw-semibold">@fee.Label</td>
+                                        <td class="text-muted small">@fee.Description</td>
+                                        <td>
+                                            @{
+                                                var overdue = !fullyPaid && fee.DueDate.Date < DateTime.Today;
+                                            }
+                                            <span class="@(overdue ? "text-danger fw-semibold" : "")">
+                                                @fee.DueDate.ToString("dd/MM/yyyy")
+                                                @if (overdue) { <i class="bi bi-exclamation-triangle-fill ms-1"></i> }
+                                            </span>
+                                        </td>
+                                        <td class="text-end">@fee.Amount.ToString("N0") ₫</td>
+                                        <td class="text-end text-success">@paidForFee.ToString("N0") ₫</td>
+                                        <td class="text-end @(remaining > 0 ? "text-danger" : "text-success")">@remaining.ToString("N0") ₫</td>
+                                        <td>
+                                            @if (fullyPaid)
+                                            {
+                                                <span class="badge bg-success">Đã nộp đủ</span>
+                                            }
+                                            else if (paidForFee > 0)
+                                            {
+                                                <span class="badge bg-warning text-dark">Một phần</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger">Chưa nộp</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="table-light fw-semibold">
+                                <tr>
+                                    <td colspan="3">Tổng môn @item.Course.Code</td>
+                                    <td class="text-end">@item.TotalFeeAmount.ToString("N0") ₫</td>
+                                    <td class="text-end text-success">@item.TotalPaid.ToString("N0") ₫</td>
+                                    <td class="text-end @(item.TotalRemaining > 0 ? "text-danger" : "text-success")">@item.TotalRemaining.ToString("N0") ₫</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                }
+
+                @if (item.Payments.Any())
+                {
+                    <div class="px-3 pb-3 mt-2">
+                        <p class="text-muted small mb-2 fw-semibold"><i class="bi bi-clock-history me-1"></i>Lịch sử thanh toán</p>
+                        <div class="table-responsive">
+                            <table class="table table-sm mb-0">
+                                <thead><tr><th>Ngày</th><th>Khoản</th><th>Phương thức</th><th class="text-end">Số tiền</th><th>Ghi chú</th></tr></thead>
+                                <tbody>
+                                    @foreach (var p in item.Payments.OrderByDescending(x => x.PaidAt))
+                                    {
+                                        var feeLabel = item.Fees.FirstOrDefault(f => f.Id == p.CourseFeeId)?.Label ?? p.CourseFeeId;
+                                        <tr>
+                                            <td class="text-muted small">@p.PaidAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td class="small">@feeLabel</td>
+                                            <td><span class="badge bg-secondary">@p.Method</span></td>
+                                            <td class="text-end text-success fw-semibold">@p.AmountPaid.ToString("N0") ₫</td>
+                                            <td class="text-muted small">@p.Note</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+}

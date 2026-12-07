@@ -1,0 +1,5 @@
+Id,CourseCode,Amount,Label,Description,DueDate,IsActive,CreatedAt
+17c6758df956400da34b4d5023c56267,UNIT20,3500000,Học phí HK1 2026,Học phí học kỳ 1 năm 2026 cho môn Applied Programming.,2026-12-31T00:00:00.0000000,True,2026-11-27T07:59:07.2524278Z
+9441a4ddbf68440da41d545dca0ae635,UNIT04,3500000,Học phí HK1 2026,Học phí học kỳ 1 năm 2026 cho môn Programming.,2026-12-31T00:00:00.0000000,True,2026-11-27T07:59:07.2524963Z
+44eb1790e8954fc583c4774e6d291b4a,UNIT02,3000000,Học phí HK1 2026,Học phí học kỳ 1 năm 2026 cho môn Networking.,2026-12-31T00:00:00.0000000,True,2026-11-27T07:59:07.2524970Z
+d52fa00d25f64ea2b62fd5a4a3c44ade,UNIT06,3000000,Học phí HK1 2026,Học phí học kỳ 1 năm 2026 cho môn Computing Project.,2026-12-31T00:00:00.0000000,True,2026-11-27T07:59:07.2524975Z

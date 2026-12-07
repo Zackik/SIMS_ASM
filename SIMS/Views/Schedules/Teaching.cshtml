@@ -1,0 +1,141 @@
+@model TeacherScheduleViewModel
+@{
+    ViewData["Title"] = "Teaching Schedule";
+    var allTeachers = ViewBag.Teachers as List<Teacher> ?? new();
+}
+<div class="page-header">
+    <div>
+        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2"><i class="bi bi-person-video3 me-1"></i>Faculty Timetable</span>
+        <h1 class="h2 fw-bold mb-1">Teaching Schedule — @Model.DisplayName</h1>
+        <p class="text-secondary mb-0">
+            @if (Model.Teacher is not null)
+            {
+                <span>@Model.Teacher.TeacherCode · @Model.Teacher.Email · @Model.Teacher.Department</span>
+            }
+            else
+            {
+                <span>Classes, sessions, and enrolled student rosters.</span>
+            }
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (User.IsInRole("Administrator") && allTeachers.Count > 0)
+        {
+            <form method="get" class="d-flex gap-2">
+                <select class="form-select" name="teacherCode" onchange="this.form.submit()">
+                    <option value="">All teachers</option>
+                    @foreach (var t in allTeachers)
+                    {
+                        <option value="@t.TeacherCode" selected="@(Model.Teacher?.TeacherCode.Equals(t.TeacherCode, StringComparison.OrdinalIgnoreCase) == true)">@t.FullName (@t.TeacherCode)</option>
+                    }
+                </select>
+            </form>
+            <a class="btn btn-outline-primary" asp-action="Board"><i class="bi bi-calendar-week me-1"></i>Full Timetable Board</a>
+        }
+    </div>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="card mb-4"><div class="card-body text-center py-5 text-secondary">
+        <i class="bi bi-calendar-x fs-1 text-primary opacity-50 d-block mb-2"></i>
+        No teaching sessions have been assigned yet.
+    </div></div>
+}
+else
+{
+    <div class="row g-3 mb-4">
+    @foreach (var item in Model.Items)
+    {
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge text-bg-dark">@item.Schedule.ClassName</span>
+                        <span class="unit-pill">@item.Schedule.CourseCode</span>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary"><i class="bi bi-clock me-1"></i>@item.Schedule.DayOfWeek · @item.Schedule.Session</span>
+                </div>
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-1">@item.CourseName</h2>
+                    <div class="small text-secondary mb-3">
+                        <i class="bi bi-person-workspace me-1"></i>@item.Schedule.TeacherName
+                        @if (!string.IsNullOrWhiteSpace(item.Schedule.Room))
+                        {
+                            <span class="ms-3"><i class="bi bi-geo-alt me-1"></i>Room: <strong>@item.Schedule.Room</strong></span>
+                        }
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(item.Schedule.Notes))
+                    {
+                        <div class="alert alert-light border py-2 px-3 small mb-3"><i class="bi bi-sticky me-1"></i>@item.Schedule.Notes</div>
+                    }
+                    <div class="fw-semibold small text-uppercase text-secondary mb-2">Students in Class (@item.Students.Count)</div>
+                    @if (item.Students.Count == 0)
+                    {
+                        <p class="small text-secondary mb-0">No students assigned or enrolled in this course yet.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead><tr><th>ID</th><th>Full Name</th><th>Email</th><th class="text-end">Grade</th></tr></thead>
+                                <tbody>
+                                @foreach (var st in item.Students)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@st.StudentNumber</td>
+                                        <td>@st.FullName</td>
+                                        <td class="text-secondary small">@st.Email</td>
+                                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-controller="Marks" asp-action="Create" asp-route-studentNumber="@st.StudentNumber" asp-route-courseCode="@item.Schedule.CourseCode">+ Grade</a></td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    </div>
+}
+
+<div class="card">
+    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h2 class="h5 fw-bold mb-0"><i class="bi bi-star-fill text-warning me-2"></i>Đánh giá từ sinh viên trong lớp (@Model.Reviews.Count)</h2>
+        @if (Model.Reviews.Count > 0)
+        {
+            <span class="badge bg-warning-subtle text-dark border px-3 py-2">Điểm trung bình: <strong>@Model.AverageRating.ToString("0.0") / 5.0</strong></span>
+        }
+    </div>
+    @if (Model.Reviews.Count == 0)
+    {
+        <div class="card-body text-secondary small py-4">Chưa có đánh giá nào từ sinh viên.</div>
+    }
+    else
+    {
+        <div class="list-group list-group-flush">
+        @foreach (var r in Model.Reviews)
+        {
+            <div class="list-group-item p-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                    <div>
+                        <span class="unit-pill me-1">@r.CourseCode</span>
+                        @if (!string.IsNullOrWhiteSpace(r.ClassName)) { <span class="badge text-bg-dark me-1">@r.ClassName</span> }
+                        <strong>@r.StudentName</strong> <span class="text-secondary small">(@r.StudentNumber)</span>
+                    </div>
+                    <div class="text-warning small">
+                        @for (int i = 0; i < r.Rating; i++) { <i class="bi bi-star-fill"></i> }
+                        <span class="text-dark fw-semibold ms-1">@r.Rating/5</span>
+                    </div>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(r.Comment))
+                {
+                    <p class="small mb-1">@r.Comment</p>
+                }
+                <div class="text-muted" style="font-size:.75rem;">Giảng dạy: @r.TeachingQuality/5 · Hỗ trợ: @r.Supportiveness/5 · @r.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+            </div>
+        }
+        </div>
+    }
+</div>

@@ -1,0 +1,83 @@
+@model SIMS.Models.RecordPaymentViewModel
+@{
+    ViewData["Title"] = "Ghi nhận thanh toán";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1 small">
+                <li class="breadcrumb-item"><a asp-action="Overview">Tài chính</a></li>
+                <li class="breadcrumb-item"><a asp-action="CourseCashFlow" asp-route-courseCode="@Model.Course.Code">@Model.Course.Code</a></li>
+                <li class="breadcrumb-item active">Ghi nhận</li>
+            </ol>
+        </nav>
+        <h4 class="mb-0 fw-bold"><i class="bi bi-cash-coin me-2 text-success"></i>Ghi nhận thanh toán học phí</h4>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <!-- Info card -->
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h6 class="fw-semibold mb-3">Thông tin</h6>
+                <dl class="row mb-0">
+                    <dt class="col-5 text-muted">Sinh viên</dt>
+                    <dd class="col-7">@Model.Student.FullName <span class="text-muted small">(@Model.Student.StudentNumber)</span></dd>
+                    <dt class="col-5 text-muted">Môn học</dt>
+                    <dd class="col-7">@Model.Course.Code – @Model.Course.Name</dd>
+                    <dt class="col-5 text-muted">Khoản phí</dt>
+                    <dd class="col-7">@Model.Fee.Label</dd>
+                    <dt class="col-5 text-muted">Tổng phải nộp</dt>
+                    <dd class="col-7 fw-semibold">@Model.Fee.Amount.ToString("N0") ₫</dd>
+                    <dt class="col-5 text-muted">Đã nộp</dt>
+                    <dd class="col-7 text-success">@Model.AlreadyPaid.ToString("N0") ₫</dd>
+                    <dt class="col-5 text-muted">Còn lại</dt>
+                    <dd class="col-7 text-danger fw-semibold">@Model.Remaining.ToString("N0") ₫</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="fw-semibold mb-3">Giao dịch mới</h6>
+                <form asp-action="RecordPayment" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="StudentNumber" />
+                    <input type="hidden" asp-for="CourseFeeId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="AmountPaid" class="form-label fw-semibold">Số tiền nộp (₫) <span class="text-danger">*</span></label>
+                        <input asp-for="AmountPaid" class="form-control" type="number" min="1" step="1000" />
+                        <span asp-validation-for="AmountPaid" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Method" class="form-label fw-semibold">Phương thức</label>
+                        <select asp-for="Method" class="form-select">
+                            <option>Cash</option>
+                            <option>Transfer</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Note" class="form-label fw-semibold">Ghi chú</label>
+                        <textarea asp-for="Note" class="form-control" rows="2" placeholder="Tuỳ chọn..."></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success fw-semibold">
+                            <i class="bi bi-check-circle me-1"></i>Xác nhận thanh toán
+                        </button>
+                        <a asp-action="CourseCashFlow" asp-route-courseCode="@Model.Course.Code" class="btn btn-outline-secondary">Huỷ</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,5 @@
+Id,StudentNumber,FullName,Email,Course,EnrollmentDate,IsActive
+5057602c74ee47cf83013db3c12d39eb,STU001,Demo Student,student@example.com,BTEC Computing,2026-11-27T00:00:00.0000000+07:00,True
+6956c7065fc94c20b72dc8c67f1d609d,STU002,Alex Nguyen,alex@example.com,BTEC Computing,2026-11-27T00:00:00.0000000+07:00,True
+01a269d1c1c54a7aaaabd0d91ad1e21e,BH28443,Nguyen Khanh Duy,Duynk@gmail.com,Networking,2026-12-03T00:00:00.0000000,True
+8e67e9ed2828409dad8a3c8d60e685ae,BH28442,Nguyen Khanh Duy,Duk@gmail.com,Networking,2026-12-07T00:00:00.0000000,True

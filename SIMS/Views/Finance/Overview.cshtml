@@ -1,0 +1,160 @@
+@model SIMS.Models.FinanceOverviewViewModel
+@{
+    ViewData["Title"] = "Tài chính – Tổng quan";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h4 class="mb-0 fw-bold"><i class="bi bi-graph-up-arrow me-2 text-success"></i>Tổng quan tài chính</h4>
+        <p class="text-muted small mb-0">Dòng tiền học phí toàn hệ thống</p>
+    </div>
+</div>
+
+<!-- Grand totals -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <div class="text-muted small mb-1">Tổng phải thu</div>
+            <div class="fs-5 fw-bold">@Model.GrandTotalExpected.ToString("N0") ₫</div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <div class="text-muted small mb-1">Đã thu</div>
+            <div class="fs-5 fw-bold text-success">@Model.GrandTotalCollected.ToString("N0") ₫</div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <div class="text-muted small mb-1">Chưa thu</div>
+            <div class="fs-5 fw-bold text-danger">@Model.GrandTotalOutstanding.ToString("N0") ₫</div>
+        </div>
+    </div>
+</div>
+
+<!-- Dòng tiền theo môn học -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <span class="fw-semibold"><i class="bi bi-journal-bookmark me-2 text-primary"></i>Dòng tiền theo môn học</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Môn học</th>
+                    <th>Giáo viên</th>
+                    <th class="text-center">Số khoản phí</th>
+                    <th class="text-center">Sinh viên</th>
+                    <th class="text-end">Phải thu</th>
+                    <th class="text-end">Đã thu</th>
+                    <th class="text-end">Chưa thu</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var cf in Model.CourseCashFlows.OrderByDescending(c => c.TotalExpected))
+                {
+                    var studentCount = cf.Statuses.Select(s => s.Student.StudentNumber).Distinct().Count();
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@cf.Course.Code</div>
+                            <div class="text-muted small">@cf.Course.Name</div>
+                        </td>
+                        <td>
+                            @if (cf.Teacher != null)
+                            {
+                                <div>@cf.Teacher.FullName</div>
+                                <div class="text-muted small">@cf.Teacher.TeacherCode – @cf.Teacher.Department</div>
+                            }
+                            else { <span class="text-muted">@cf.Course.TeacherName</span> }
+                        </td>
+                        <td class="text-center">@cf.Fees.Count(f => f.IsActive)</td>
+                        <td class="text-center">@studentCount</td>
+                        <td class="text-end">@cf.TotalExpected.ToString("N0") ₫</td>
+                        <td class="text-end text-success fw-semibold">@cf.TotalCollected.ToString("N0") ₫</td>
+                        <td class="text-end @(cf.TotalOutstanding > 0 ? "text-danger" : "text-success") fw-semibold">
+                            @cf.TotalOutstanding.ToString("N0") ₫
+                        </td>
+                        <td>
+                            <a asp-action="CourseCashFlow" asp-route-courseCode="@cf.Course.Code" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> Chi tiết
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Dòng tiền theo giáo viên -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <span class="fw-semibold"><i class="bi bi-person-workspace me-2 text-info"></i>Dòng tiền theo giáo viên</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Giáo viên</th>
+                    <th>Khoa</th>
+                    <th>Môn đảm nhiệm</th>
+                    <th class="text-center">SV</th>
+                    <th class="text-end">Phải thu</th>
+                    <th class="text-end">Đã thu</th>
+                    <th class="text-end">Còn lại</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model.TeacherCashFlows)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@t.Teacher.FullName</div>
+                            <div class="text-muted small">@t.Teacher.TeacherCode</div>
+                        </td>
+                        <td class="text-muted small">@t.Teacher.Department</td>
+                        <td class="small">
+                            @string.Join(", ", t.Courses.Select(c => c.Code))
+                        </td>
+                        <td class="text-center">@t.StudentCount</td>
+                        <td class="text-end">@t.TotalExpected.ToString("N0") ₫</td>
+                        <td class="text-end text-success fw-semibold">@t.TotalCollected.ToString("N0") ₫</td>
+                        <td class="text-end @(t.TotalOutstanding > 0 ? "text-danger" : "text-success") fw-semibold">@t.TotalOutstanding.ToString("N0") ₫</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Giao dịch gần đây -->
+@if (Model.RecentPayments.Any())
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <span class="fw-semibold"><i class="bi bi-clock-history me-2 text-warning"></i>20 giao dịch gần nhất</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0 align-middle">
+                <thead class="table-light">
+                    <tr><th>Thời gian</th><th>Sinh viên</th><th>Môn</th><th>Phương thức</th><th class="text-end">Số tiền</th><th>Người ghi</th><th>Ghi chú</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.RecentPayments)
+                    {
+                        <tr>
+                            <td class="text-muted small">@p.PaidAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@p.StudentNumber</td>
+                            <td><span class="badge bg-secondary">@p.CourseCode</span></td>
+                            <td>@p.Method</td>
+                            <td class="text-end text-success fw-semibold">@p.AmountPaid.ToString("N0") ₫</td>
+                            <td class="text-muted small">@p.RecordedBy</td>
+                            <td class="text-muted small">@p.Note</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

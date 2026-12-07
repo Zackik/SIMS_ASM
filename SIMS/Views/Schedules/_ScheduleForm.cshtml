@@ -1,0 +1,120 @@
+@using System.Text.Json
+@model ClassSchedule
+@{
+    var allCourses = ViewBag.Courses as List<Course> ?? new();
+    var allTeachers = ViewBag.Teachers as List<Teacher> ?? new();
+    var allStudents = ViewBag.Students as List<Student> ?? new();
+    var enrollmentsByCourse = ViewBag.EnrollmentsByCourse as Dictionary<string, List<string>> ?? new(StringComparer.OrdinalIgnoreCase);
+    var selectedSet = Model.StudentNumbers.ToHashSet(StringComparer.OrdinalIgnoreCase);
+}
+<div class="card"><div class="card-body p-4">
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+<form method="post">
+    <input asp-for="Id" type="hidden" />
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="ClassName" class="form-label fw-semibold">Class name</label>
+            <input asp-for="ClassName" class="form-control" placeholder="e.g. BH0101" required />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="CourseCode" class="form-label fw-semibold">Course / Unit</label>
+            <select asp-for="CourseCode" class="form-select" id="schedule-course" required>
+                <option value="">-- Select course --</option>
+                @foreach (var c in allCourses)
+                {
+                    <option value="@c.Code">@c.Code — @c.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="TeacherCode" class="form-label fw-semibold">Assigned teacher</label>
+            <select asp-for="TeacherCode" class="form-select" required>
+                <option value="">-- Select teacher --</option>
+                @foreach (var t in allTeachers)
+                {
+                    <option value="@t.TeacherCode">@t.FullName (@t.TeacherCode · @t.Department)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="DayOfWeek" class="form-label fw-semibold">Day of week</label>
+            <select asp-for="DayOfWeek" class="form-select" required>
+                @foreach (var d in ClassSchedule.DaysOrder)
+                {
+                    <option value="@d">@d</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Session" class="form-label fw-semibold">Session (Buổi học)</label>
+            <select asp-for="Session" class="form-select" required>
+                @foreach (var sess in ClassSchedule.SessionOptions)
+                {
+                    <option value="@sess">@sess</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Room" class="form-label fw-semibold">Room / Lab</label>
+            <input asp-for="Room" class="form-control" placeholder="e.g. Lab 301" />
+        </div>
+        <div class="col-12">
+            <label asp-for="Notes" class="form-label fw-semibold">Notes (optional)</label>
+            <input asp-for="Notes" class="form-control" placeholder="e.g. Bring laptop for practical lab" />
+        </div>
+        <div class="col-12">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div>
+                    <label class="form-label fw-semibold mb-0">Students in this class</label>
+                    <div class="small text-secondary">Leave all unchecked to automatically include every student enrolled in the selected course, or pick specific students below.</div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="selectEnrolledStudents()"><i class="bi bi-magic me-1"></i>Tick course enrollees</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleAllStudents(true)">All</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleAllStudents(false)">Clear</button>
+                </div>
+            </div>
+            <div class="border rounded-3 p-3 bg-light" style="max-height:220px;overflow:auto;">
+                @if (allStudents.Count == 0)
+                {
+                    <div class="small text-secondary">No active students available yet.</div>
+                }
+                else
+                {
+                    <div class="row g-2">
+                    @foreach (var st in allStudents)
+                    {
+                        <div class="col-md-6 col-lg-4">
+                            <div class="form-check bg-white border rounded-2 p-2 ps-4">
+                                <input class="form-check-input student-chk" type="checkbox" name="selectedStudents" value="@st.StudentNumber" id="st-@st.StudentNumber" checked="@selectedSet.Contains(st.StudentNumber)" />
+                                <label class="form-check-label small" for="st-@st.StudentNumber">
+                                    <strong>@st.FullName</strong> <span class="text-secondary">(@st.StudentNumber)</span>
+                                </label>
+                            </div>
+                        </div>
+                    }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Save schedule</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </div>
+</form>
+</div></div>
+<script>
+const enrollmentsMap = @Html.Raw(JsonSerializer.Serialize(enrollmentsByCourse));
+function toggleAllStudents(checked) {
+    document.querySelectorAll('.student-chk').forEach(el => el.checked = checked);
+}
+function selectEnrolledStudents() {
+    const code = document.getElementById('schedule-course').value;
+    const list = enrollmentsMap[code] || enrollmentsMap[code.toUpperCase()] || [];
+    const set = new Set(list.map(x => x.toUpperCase()));
+    document.querySelectorAll('.student-chk').forEach(el => {
+        el.checked = set.has(el.value.toUpperCase());
+    });
+}
+</script>
